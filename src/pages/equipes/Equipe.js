@@ -11,8 +11,9 @@ import fab from "../../images/fab.jpg";
 import se from "../../images/se.jpg";
 import stig from "../../images/membres/stig.png";
 import error_404 from "../../images/404.jpg";
+import Loading from "../../components/loading/Loading";
 
-function Equipe({ base }) {
+function Equipe({ base, json }) {
   const { link } = useParams();
 
   const [equipeInfos, setEquipeInfos] = useState({
@@ -36,9 +37,27 @@ function Equipe({ base }) {
 
   useEffect(() => {
     if (loaded === false) {
+      // eslint-disable-next-line
       loaded = true;
 
       var denomination_equipe = "";
+
+      // base("equipes")
+      //   .select({
+      //     maxRecords: 20,
+      //     view: "Grid view",
+      //   })
+      //   .eachPage(function page(records, fetchNextPage) {
+      //     records.forEach(function (record) {
+      //       console.log(record.get("url"), link);
+      //       if (record.get("url") === link) {
+      //         denomination_equipe = record.get("denomination");
+      //         document.title = record.get("page_title") + " - Vinci Eco Drive";
+      //         setEquipeInfos({
+      //           titre: record.get("page_title"),
+      //           image: record.get("image")[0].url,
+      //       }
+
       switch (link) {
         case "pe-liaison-au-sol":
           document.title =
@@ -122,7 +141,7 @@ function Equipe({ base }) {
           });
           break;
       }
-      base("Liste")
+      base("Liste_membres")
         .select({
           maxRecords: 250,
           sort: [
@@ -203,6 +222,7 @@ function Equipe({ base }) {
           </p>
         </div>
       )}
+      {equipeInfos.membres.length === 0 && <Loading />}
       {equipeInfos.membres.length > 0 && (
         <div className="div-info">
           <span>Membres</span>

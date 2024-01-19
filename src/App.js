@@ -24,11 +24,8 @@ function App() {
     var base = new Airtable({ apiKey: process.env.REACT_APP_API }).base(
       "appREDACTED"
     );
-    var base_membres = new Airtable({
-      apiKey: process.env.REACT_APP_API_LISTE_MEMBRES,
-    }).base("appxNPrzDBAj2zY4M");
   } catch (e) {
-    console.log("Airtable API key is not defined", e);
+    console.log("Airtable Base API key is not defined", e);
   }
 
   var dictionnaire = fr;
@@ -69,7 +66,7 @@ function App() {
         ></Route>
         <Route
           path="/equipe/:link"
-          element={<Equipe base={base_membres} json={dictionnaire} />}
+          element={<Equipe base={base} json={dictionnaire} />}
         ></Route>
         <Route
           path="/presentation-formula-student"
