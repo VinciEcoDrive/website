@@ -26,6 +26,8 @@ import easy_composite from "../../images/partenaires/easy_composite.png";
 import tcs from "../../images/partenaires/tcs.png";
 import rdi from "../../images/partenaires/rdi.png";
 import grille from "../../images/grille-partenariats.png";
+import partFR from "../../docs/Dossier de partenariat 23-24.pdf";
+import partEN from "../../docs/Partnership File 23-24 en.pdf";
 import "./Partenaires.css";
 import "../../App.css";
 
@@ -228,13 +230,13 @@ function Partenaires({ json }) {
         <h1>{json.decouvrir_notre_dossier_partenaire}</h1>
         <div className="big-width">
           <button className="mybutton btn-black">
-            <a href="#" target="_blank">
+            <a href={partFR} target="_blank" className="a_none">
               Dossier partenaires VED francais
             </a>
           </button>
           <br></br>
           <button className="mybutton btn-red">
-            <a href="#" target="_blank">
+            <a href={partEN} target="_blank" className="a_none">
               Sponsorship file VED english
             </a>
           </button>

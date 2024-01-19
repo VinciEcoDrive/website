@@ -286,6 +286,11 @@
     text-align: center;
 }
 
+.a_none {
+    text-decoration: none;
+    color: var(--light);
+}
+
 .mybutton {
     text-transform: uppercase;
     font-stretch: extra-condensed;
