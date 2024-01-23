@@ -2,6 +2,26 @@
     background-image: url("../../images/reunion-partenaires.jpg") !important;
 }
 
+.partenaire_container{
+    width: 70%;
+        margin: auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 30px;
+}
+.partenaire_profile{
+    text-align: center;
+    font-size: 25px;
+}
+.partenaire_profile img{
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1/1;
+    object-fit:contain;
+
+}
+
+
 .div-info table {
     margin: 33px;
     width: 1000px;

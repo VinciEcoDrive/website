@@ -40,8 +40,6 @@ function Equipe({ base, json }) {
       // eslint-disable-next-line
       loaded = true;
 
-      console.log("hey equipe");
-
       var denomination_equipe = "";
 
       // base("equipes")

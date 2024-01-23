@@ -37,25 +37,51 @@ function Partenaires({ base, json }) {
   const [partInfos, setPartInfos] = useState({
     documents: [{ file: "" }],
   });
+  const [partenaires, setPartenaires] = useState([]);
+
+  var loaded = false;
 
   useEffect(() => {
-    base("Documents").find("recBSPcANn5jiGm3h", function (err, record) {
-      if (err) {
-        console.error(err);
-        return;
-      }
-      console.log("Retrieved", record.id, record.url);
-    });
-
-    base("Documents")
-      .select({ maxRecords: 5, view: "Grid view" })
-      .eachPage(function page(records, fetchNextPage) {
-        records.forEach(function (record) {
-          console.log("Docs " + record.get("Name") + record.get("File").url);
-          setPartInfos();
+    if (loaded === false) {
+      loaded = true;
+      base("Partenaires")
+        .select({
+          maxRecords: 50,
+          sort: [{ field: "Level", direction: "desc" }],
+          view: "Grid view",
+        })
+        .eachPage(function page(records, fetchNextPage) {
+          records.forEach(function (record) {
+            setPartenaires((partenaires) => [
+              ...partenaires,
+              {
+                name: record.get("Name"),
+                level: record.get("Level"),
+                status: record.get("Status"),
+                url: record.get("Site"),
+                logo:
+                  record.get("Logo") !== undefined
+                    ? record.get("Logo")[0].url
+                    : "",
+              },
+            ]);
+          });
+          fetchNextPage();
         });
-      });
-  });
+    }
+
+    // base("Documents")
+    //   .select({ maxRecords: 5, view: "Grid view" })
+    //   .eachPage(function page(records, fetchNextPage) {
+    //     records.forEach(function (record) {
+    //       console.log("Docs " + record.get("Name") + record.get("File").url);
+    //       setPartInfos();
+    //     });
+    //   });
+  }, [base]);
+
+  console.log(partenaires);
+
   return (
     <div className="">
       <div className="bg partenaires"></div>
@@ -69,9 +95,18 @@ function Partenaires({ base, json }) {
         <span>{json.officiel}</span>
         <br></br>
         <h1>{json.partenaire_officiel}</h1>
+        <div className="partenaire_container">
+          {partenaires.map((partenaire) => (
+            <a href={partenaire.url} target="_blank">
+              <div className="partenaire_profile">
+                {partenaire.name} - {partenaire.level}
+                <img alt={partenaire.name} src={partenaire.logo} />
+              </div>
+            </a>
+          ))}
+        </div>
         <table>
           <tr>
-            <th></th>
             <th className="big-th">
               <img src={capgemini} alt="capgemini"></img>
             </th>
@@ -252,13 +287,21 @@ function Partenaires({ base, json }) {
         <h1>{json.decouvrir_notre_dossier_partenaire}</h1>
         <div className="big-width">
           <button className="mybutton btn-black">
-            <a href="#" target="_blank" className="a_none">
+            <a
+              href="https://drive.google.com/file/d/11jae5QyUYX1fCcJ-th7mT16566IbkE9l/view?usp=sharing"
+              target="_blank"
+              className="a_none"
+            >
               Dossier partenaires VED francais
             </a>
           </button>
           <br></br>
           <button className="mybutton btn-red">
-            <a href="#" target="_blank" className="a_none">
+            <a
+              href="https://drive.google.com/file/d/1HsXGU6CCKCi8s8EafziIa2AJJyXZNvLg/view?usp=sharing"
+              target="_blank"
+              className="a_none"
+            >
               Sponsorship file VED english
             </a>
           </button>
