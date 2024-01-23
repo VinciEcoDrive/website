@@ -1,3 +1,8 @@
+@font-face {
+  font-family: 'Metropolis';
+  src: url("docs/metropolis/Metropolis-Medium.otf");
+}
+
 :root {
   --black: rgb(0, 0, 0);
   --red: rgb(222, 31, 50);
@@ -5,6 +10,8 @@
   --grey-plus: rgb(241, 241, 241);
   --dark-grey: rgb(135, 135, 135);
   --light: rgb(255, 255, 255);
+  --gold: #f7c21a;
+  --green: #4F9750;
 }
 
 ::-moz-selection {
@@ -20,7 +27,7 @@
 body {
   margin: 0;
   padding: 0;
-  font-family: 'Neo Sans Pro', sans-serif;
+  font-family: 'Metropolis','Neo Sans Pro', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden !important;
@@ -41,7 +48,7 @@ p,
 h1,
 h2,
 span {
-  font-family: 'Neo Sans Pro', sans-serif;
+  font-family: 'Metropolis','Neo Sans Pro', sans-serif;
 }
 
 img {

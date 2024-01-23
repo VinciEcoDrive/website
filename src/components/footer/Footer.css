@@ -5,7 +5,10 @@
     margin: 0;
     padding: 0;
     width: 100vw;
+    color: white;
+    background-color: #000000;
 }
+
 
 .part1 {
     position: relative;
@@ -50,14 +53,14 @@
 }
 
 .part1 p a {
-    color: var(--black);
+    color: var(--light);
     font-weight: 300;
     text-decoration: none;
     transition: all.2s;
 }
 
 .part1 p a:hover {
-    color: var(--red);
+    color: var(--gold);
 }
 
 .part2 {

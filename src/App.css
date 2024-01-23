@@ -47,6 +47,7 @@
     float: left;
     font-weight: bold;
     user-select: none;
+    text-wrap: nowrap;
     word-wrap: normal;
 }
 
@@ -67,7 +68,7 @@
 .div-info p {
     color: var(--black);
     text-align: justify;
-    font-family: "Lato", sans-serif;
+    font-family: "Metropolis","Lato", sans-serif;
     line-height: 150%;
     font-size: 1em;
     width: 900px;

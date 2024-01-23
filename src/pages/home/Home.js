@@ -92,7 +92,7 @@ function Home({ base, json }) {
       </a>
       <span></span>
       <div className="div-info">
-        <span>INTRODUCTION</span>
+        <span>{json.introduction_caps}</span>
         <br></br>
         <h1>{json.qui_sommes_nous}</h1>
         <p data-aos="fade-up">{json.presentation_ved}</p>
@@ -151,8 +151,8 @@ function Home({ base, json }) {
         <br></br>
         <h1>{json.nos_derniers_articles}</h1>
         <div className="cards" id="articles">
-          {
-            (allArticles && allArticles.length > 0) &&
+          {allArticles &&
+            allArticles.length > 0 &&
             allArticles.map((article, index) => (
               <div
                 className="article"
@@ -173,8 +173,7 @@ function Home({ base, json }) {
                   <p>{article.get("Contenu").slice(0, 61)}...</p>
                 </div>
               </div>
-            ))
-          }
+            ))}
         </div>
       </div>
       <a href="/" class="taglink" name="competitions">

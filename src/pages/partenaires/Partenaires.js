@@ -1,3 +1,4 @@
+import React, { useEffect, useState } from "react";
 import capgemini from "../../images/partenaires/capgemini.png";
 import mathworks from "../../images/partenaires/mathworks.png";
 import ansys from "../../images/partenaires/ansys.png";
@@ -29,9 +30,32 @@ import grille from "../../images/grille-partenariats.png";
 import "./Partenaires.css";
 import "../../App.css";
 
-function Partenaires({ json }) {
+function Partenaires({ base, json }) {
   document.title = json.titre_partenaires;
 
+  //Image: records[0].fields.Image[0].url,
+  const [partInfos, setPartInfos] = useState({
+    documents: [{ file: "" }],
+  });
+
+  useEffect(() => {
+    base("Documents").find("recBSPcANn5jiGm3h", function (err, record) {
+      if (err) {
+        console.error(err);
+        return;
+      }
+      console.log("Retrieved", record.id, record.url);
+    });
+
+    base("Documents")
+      .select({ maxRecords: 5, view: "Grid view" })
+      .eachPage(function page(records, fetchNextPage) {
+        records.forEach(function (record) {
+          console.log("Docs " + record.get("Name") + record.get("File").url);
+          setPartInfos();
+        });
+      });
+  });
   return (
     <div className="">
       <div className="bg partenaires"></div>

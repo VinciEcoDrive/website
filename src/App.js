@@ -78,7 +78,7 @@ function App() {
         ></Route>
         <Route
           path="/partenaires"
-          element={<Partenaires json={dictionnaire} />}
+          element={<Partenaires base={base} json={dictionnaire} />}
         ></Route>
         <Route
           path="/contact"

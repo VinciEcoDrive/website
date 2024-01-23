@@ -38,6 +38,7 @@ function Team({ base }) {
       Date: records[0].fields.Date,
       Linkedin: records[0].fields.LinkedIn,
     });
+    console.log(records[0].fields.Image);
   }
 
   async function copyToClipBoard() {
@@ -68,6 +69,7 @@ function Team({ base }) {
         <h1>Page de membre</h1>
         <div className="carte">
           <div className="imgg">
+            {console.log(me.Image)}
             {me.Image === "" ? (
               <img src={stig} alt={me.Name}></img>
             ) : (

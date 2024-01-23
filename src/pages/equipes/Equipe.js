@@ -40,6 +40,8 @@ function Equipe({ base, json }) {
       // eslint-disable-next-line
       loaded = true;
 
+      console.log("hey equipe");
+
       var denomination_equipe = "";
 
       // base("equipes")
@@ -146,6 +148,7 @@ function Equipe({ base, json }) {
           maxRecords: 250,
           sort: [
             { field: "Statut", direction: "desc" },
+            { field: "Annee", direction: "desc" },
             { field: "Nom", direction: "asc" },
           ],
           view: "Grid view",
@@ -171,8 +174,12 @@ function Equipe({ base, json }) {
                       record.get("Nom").toLowerCase(),
                     image:
                       record.get("image") !== undefined
-                        ? record.get("image")[0].url[0].url
+                        ? record.get("image")[0].url
                         : stig,
+                    grade:
+                      record.get("Annee") !== undefined
+                        ? record.get("Annee")
+                        : "A0",
                   },
                 ],
               }));
@@ -183,13 +190,18 @@ function Equipe({ base, json }) {
     }
   }, [link, base]);
 
+  console.log(equipeInfos.membres[1]);
+
   for (let member of equipeInfos.membres) {
     all_members.push(
       <Link to={"/contact/" + member.lien}>
         <div className="member-card">
           <img src={member.image} alt={member.nom}></img>
           <p className="member-name">{member.nom}</p>
-          <p className="member-role">{member.role}</p>
+
+          <p className="member-role">
+            {member.role} {member.grade}
+          </p>
         </div>
       </Link>
     );
