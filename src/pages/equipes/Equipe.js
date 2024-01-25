@@ -141,7 +141,7 @@ function Equipe({ base, json }) {
           });
           break;
       }
-      base("Liste_membres")
+      base("Membres_NE_PAS_MODIFIER")
         .select({
           maxRecords: 250,
           sort: [
