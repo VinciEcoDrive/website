@@ -1,8 +1,9 @@
 import "./Legal.css";
 
-function Legal_fr() {
+function Legal_en() {
   return (
     <p>
+      SIRET: 84041478300018
       <br />
       <br />
       PUBLISHER: Sunil GOULAMHOUSSEN
@@ -31,11 +32,12 @@ function Legal_fr() {
       suggest updating your web browser to enjoy the latest innovations.
       <br />
       <br />
-      MINIMUM SCREEN RESOLUTION : 1024 x 768 pixels.",
+      MINIMUM SCREEN RESOLUTION : 1024 x 768 pixels.
     </p>
   );
 }
-function Legal_en() {
+
+function Legal_fr() {
   return (
     <p>
       SIRET : 84041478300018
@@ -79,18 +81,19 @@ function Legal({ json }) {
 
   if (json.langue === "fr") {
     var legal_notice_div = document.getElementById("legal_notice_div");
-    legal_notice_div.innerHTML = "Mentions légales";
-    txt_legal = `hello \n <br/>
-    fr`;
+    //legal_notice_div.innerHTML = "Mentions légales";
   }
 
   return (
     <div id="Legal">
-      <h1>{json.legal_notice_title}</h1>
-      <div id="legal_notice_div"></div>
-      {txt_legal}
-
+      <h1>Privacy policy</h1>
+      <Legal_en />
+      <br />
+      <br />
+      <br />
       <h1>Mentions légales</h1>
+      <Legal_fr />
+      <div id="legal_notice_div"></div>
     </div>
   );
 }

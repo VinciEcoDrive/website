@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import Loading from "../../components/loading/Loading";
 import capgemini from "../../images/partenaires/capgemini.png";
 import mathworks from "../../images/partenaires/mathworks.png";
 import ansys from "../../images/partenaires/ansys.png";
@@ -26,6 +28,8 @@ import danielson from "../../images/partenaires/danielson.png";
 import easy_composite from "../../images/partenaires/easy_composite.png";
 import tcs from "../../images/partenaires/tcs.png";
 import rdi from "../../images/partenaires/rdi.png";
+import part from "../../images/reunion-partenaires.jpg";
+import comm from "../../images/fs_aero.jpg";
 import grille from "../../images/grille-partenariats.png";
 import "./Partenaires.css";
 import "../../App.css";
@@ -33,6 +37,7 @@ import "../../App.css";
 function Partenaires({ base, json }) {
   document.title = json.titre_partenaires;
 
+  const [equipes, setEquipes] = useState([]);
   //Image: records[0].fields.Image[0].url,
   const [partInfos, setPartInfos] = useState({
     documents: [{ file: "" }],
@@ -40,6 +45,7 @@ function Partenaires({ base, json }) {
   const [partenaires, setPartenaires] = useState([]);
 
   var loaded = false;
+  var loaded2 = false;
 
   useEffect(() => {
     if (loaded === false) {
@@ -69,6 +75,41 @@ function Partenaires({ base, json }) {
           fetchNextPage();
         });
     }
+    if (loaded2 === false) {
+      loaded2 = true;
+      base("equipes")
+        .select({
+          view: "Grid view",
+        })
+        .eachPage(
+          function page(records, fetchNextPage) {
+            records.forEach(function (record) {
+              if (record.get("projet").includes("na")) {
+                var element = {
+                  titre:
+                    json.langue === "fr"
+                      ? record.get("titre")
+                      : record.get("titre_en"),
+                  classe: record.get("classe"),
+                  url: record.get("url"),
+                  contenu:
+                    json.langue === "fr"
+                      ? record.get("contenu")
+                      : record.get("contenu_en"),
+                };
+                setEquipes((equipes) => [...equipes, element]);
+              }
+            });
+            fetchNextPage();
+          },
+          function done(err) {
+            if (err) {
+              console.error(err);
+              return;
+            }
+          }
+        );
+    }
 
     // base("Documents")
     //   .select({ maxRecords: 5, view: "Grid view" })
@@ -80,7 +121,7 @@ function Partenaires({ base, json }) {
     //   });
   }, [base]);
 
-  console.log(partenaires);
+  console.log(equipes);
 
   return (
     <div className="">
@@ -315,6 +356,33 @@ function Partenaires({ base, json }) {
               Sponsorship file VED english
             </a>
           </button>
+        </div>
+      </div>
+
+      <div className="div-info">
+        <span>EQUIPE</span>
+        <br></br>
+        <h1>Notre equipe</h1>
+        <div className="big-width">
+          <div className="equipes">
+            {equipes && equipes.length > 0 ? (
+              equipes.map((equipe) => (
+                <Link to={"/equipe/" + equipe.url}>
+                  <div className="equipe">
+                    <div className={"equipe-img " + equipe.classe}></div>
+                    <div className="equipe-ctn">
+                      <div className="equipe-title border-left-red">
+                        {json.team} {equipe.titre}
+                      </div>
+                      {equipe.contenu}
+                    </div>
+                  </div>
+                </Link>
+              ))
+            ) : (
+              <Loading />
+            )}
+          </div>
         </div>
       </div>
     </div>

@@ -164,6 +164,7 @@
 }
 
 .equipes {
+    
     width: 1000px;
     max-width: calc(100vw - 50px);
     margin-left: auto;
@@ -176,6 +177,7 @@
 }
 
 .equipe {
+    
     margin: 61px;
     padding: 10px;
     width: 95%;
@@ -188,6 +190,7 @@
     font-weight: normal;
     text-align: justify;
     background-color: var(--light);
+    background-color: var(--grey);
 }
 
 .equipe-img {
@@ -200,6 +203,29 @@
     color: var(--black);
     margin-bottom: 1em;
     transition: all.2s;
+}
+.fs {
+    background-image: url('./images/fs_dark.jpg') !important;
+}
+
+.fs-las {
+    background-image: url("./images/fs_las.jpg");
+}
+
+.fs-fab {
+    background-image: url("./images/fs_fab.jpg");
+}
+
+.fs-aero {
+    background-image: url("./images/fs_aero.jpg");
+}
+
+.part {
+    background-image: url("./images/part.jpg");
+}
+
+.comm {
+    background-image: url("./images/comm.jpg");
 }
 
 @media only screen and (min-width:900px) {
@@ -225,7 +251,7 @@
 
     .border-left-red {
         padding: 1em !important;
-        border-left: 1px solid var(--red);
+        border-left: 3px solid var(--red);
     }
 
     .equipe-title:hover {

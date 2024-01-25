@@ -69,6 +69,10 @@ function App() {
           element={<Equipe base={base} json={dictionnaire} />}
         ></Route>
         <Route
+          path="/equipe/*"
+          element={<Home base={base} json={dictionnaire} />}
+        ></Route>
+        <Route
           path="/presentation-formula-student"
           element={<FormulaStudent base={base} json={dictionnaire} />}
         ></Route>

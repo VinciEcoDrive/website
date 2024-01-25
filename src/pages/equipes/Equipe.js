@@ -9,12 +9,15 @@ import fs_aero from "../../images/fs_aero.jpg";
 import fs_fab from "../../images/fs_fab.jpg";
 import fab from "../../images/fab.jpg";
 import se from "../../images/se.jpg";
+import part from "../../images/reunion-partenaires.jpg";
 import stig from "../../images/membres/stig.png";
 import error_404 from "../../images/404.jpg";
 import Loading from "../../components/loading/Loading";
+import { useNavigate } from "react-router-dom";
 
 function Equipe({ base, json }) {
   const { link } = useParams();
+  const navigate = useNavigate();
 
   const [equipeInfos, setEquipeInfos] = useState({
     titre: "",
@@ -59,6 +62,28 @@ function Equipe({ base, json }) {
       //       }
 
       switch (link) {
+        case "communication":
+          document.title = "Communication - Vinci Eco Drive";
+          setEquipeInfos({
+            titre: "Communication",
+            image: fs_aero,
+            presentation: "Notre équipe communication",
+            objectifs: "",
+            membres: [],
+          });
+          denomination_equipe = "Communication";
+          break;
+        case "partenariat":
+          document.title = "Partenariat - Vinci Eco Drive";
+          setEquipeInfos({
+            titre: "Partenariat",
+            image: part,
+            presentation: "Notre équipe partenariat",
+            objectifs: "",
+            membres: [],
+          });
+          denomination_equipe = "Partenariat";
+          break;
         case "pe-liaison-au-sol":
           document.title =
             "Prototype d'Efficience - Liaison au sol - Vinci Eco Drive";
@@ -132,6 +157,7 @@ function Equipe({ base, json }) {
           denomination_equipe = "FS - Compo";
           break;
         default:
+          navigate("/");
           setEquipeInfos({
             titre: "Équipe non trouvée",
             image: error_404,
@@ -153,7 +179,42 @@ function Equipe({ base, json }) {
         })
         .eachPage(function page(records, fetchNextPage) {
           records.forEach(function (record) {
-            if (record.get("Technical_Team") === denomination_equipe) {
+            if (
+              record.get("Administrative_Team").includes(denomination_equipe)
+            ) {
+              setEquipeInfos((equipeInfos) => ({
+                ...equipeInfos,
+                membres: [
+                  ...equipeInfos.membres,
+                  {
+                    nom: record.get("Prenom") + " " + record.get("Nom"),
+                    role:
+                      record.get("Statut") === "lesCdP"
+                        ? "Chef de projet"
+                        : record.get("Statut") === "DT"
+                        ? "Directeur technique"
+                        : record.get("Statut"),
+                    lien:
+                      record.get("Prenom").toLowerCase() +
+                      "-" +
+                      record.get("Nom").toLowerCase(),
+                    image:
+                      record.get("image") !== undefined
+                        ? record.get("image")[0].url
+                        : stig,
+                    grade:
+                      record.get("Annee") !== undefined
+                        ? record.get("Annee")
+                        : "A0",
+                  },
+                ],
+              }));
+            }
+            console.log(
+              record.get("Administrative_Team").includes(denomination_equipe),
+              denomination_equipe
+            );
+            if (record.get("Administrative_Team") === denomination_equipe) {
               setEquipeInfos((equipeInfos) => ({
                 ...equipeInfos,
                 membres: [
@@ -188,7 +249,7 @@ function Equipe({ base, json }) {
     }
   }, [link, base]);
 
-  console.log(equipeInfos.membres[1]);
+  console.log(equipeInfos);
 
   for (let member of equipeInfos.membres) {
     all_members.push(
