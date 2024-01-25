@@ -179,9 +179,7 @@ function Equipe({ base, json }) {
         })
         .eachPage(function page(records, fetchNextPage) {
           records.forEach(function (record) {
-            if (
-              record.get("Administrative_Team").includes(denomination_equipe)
-            ) {
+            if (record.get("Technical_Team") === denomination_equipe) {
               setEquipeInfos((equipeInfos) => ({
                 ...equipeInfos,
                 membres: [
@@ -210,11 +208,10 @@ function Equipe({ base, json }) {
                 ],
               }));
             }
-            console.log(
-              record.get("Administrative_Team").includes(denomination_equipe),
-              denomination_equipe
-            );
-            if (record.get("Administrative_Team") === denomination_equipe) {
+            //console.log(record.get("Administrative_Team").includes(denomination_equipe), denomination_equipe);
+            if (
+              record.get("Administrative_Team").includes(denomination_equipe)
+            ) {
               setEquipeInfos((equipeInfos) => ({
                 ...equipeInfos,
                 membres: [
@@ -249,7 +246,7 @@ function Equipe({ base, json }) {
     }
   }, [link, base]);
 
-  console.log(equipeInfos);
+  //console.log(equipeInfos);
 
   for (let member of equipeInfos.membres) {
     all_members.push(
