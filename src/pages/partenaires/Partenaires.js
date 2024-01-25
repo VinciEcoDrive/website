@@ -96,17 +96,18 @@ function Partenaires({ base, json }) {
 
         <br />
 
-        <br />
-
         <h1>{json.partenaire_officiel}</h1>
+
+        <br />
+        <br />
         <div className="partenaire_container">
           {partenaires.map((partenaire) => (
             <a href={partenaire.url} target="_blank">
               <div className="partenaire_profile">
+                <img alt={partenaire.name} src={partenaire.logo} />
                 <div>
                   {partenaire.name} - {partenaire.level}
                 </div>
-                <img alt={partenaire.name} src={partenaire.logo} />
               </div>
             </a>
           ))}
