@@ -15,7 +15,7 @@
 .member-card {
     position: relative;
     margin: 0 auto;
-    width: 250px;
+    width: 200px;
     max-width: calc(98vw - 20px);
     height: fit-content;
 }

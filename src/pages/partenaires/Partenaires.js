@@ -92,19 +92,27 @@ function Partenaires({ base, json }) {
         <p className="lineheight200">{json.partenaires_description}</p>
       </div>
       <div className="div-info">
-        <span>{json.officiel}</span>
-        <br></br>
+        <span>{json.partenaires}</span>
+
+        <br />
+
+        <br />
+
         <h1>{json.partenaire_officiel}</h1>
         <div className="partenaire_container">
           {partenaires.map((partenaire) => (
             <a href={partenaire.url} target="_blank">
               <div className="partenaire_profile">
-                {partenaire.name} - {partenaire.level}
+                <div>
+                  {partenaire.name} - {partenaire.level}
+                </div>
                 <img alt={partenaire.name} src={partenaire.logo} />
               </div>
             </a>
           ))}
         </div>
+      </div>
+      {/* 
         <table>
           <tr>
             <th className="big-th">
@@ -238,6 +246,7 @@ function Partenaires({ base, json }) {
           </tr>
         </table>
       </div>
+      */}
       <div className="div-info">
         <span>{json.soutenir}</span>
         <br></br>
