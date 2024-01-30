@@ -80,7 +80,15 @@ function Home({ base, json }) {
         <span>{json.introduction_caps}</span>
         <br></br>
         <h1>{json.qui_sommes_nous}</h1>
-        <p data-aos="fade-up">{json.presentation_ved}</p>
+        <p data-aos="fade-up">
+          {json.presentation_ved}
+          <br />
+          <br />
+          {json.presentation_ved_paragraphe1}
+          <br />
+          <br />
+          {json.presentation_ved_paragraphe2}
+        </p>
       </div>
       <a href="/" class="taglink" name="projets">
         {" "}

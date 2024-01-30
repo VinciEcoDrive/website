@@ -76,7 +76,16 @@ function Actualites({ base, json }) {
   return (
     <div className="Actualite">
       <div className="bg relative"></div>
-
+      <br />
+      <br />
+      <br />
+      <br />
+      <br />
+      <br />
+      <br />
+      <br />
+      <br />
+      <br />
       <div className="div-info">
         <span>{json.actualites}</span>
         <br></br>
@@ -92,7 +101,9 @@ function Actualites({ base, json }) {
               >
                 <h1
                   style={{
-                    backgroundImage: `url(${article.get("Image")[0].url})`,
+                    backgroundImage: `url(${
+                      article.get("Image") ? article.get("Image")[0].url : ""
+                    })`,
                   }}
                 >
                   {article.get("Titre")}
