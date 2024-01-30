@@ -32,7 +32,8 @@ function Actualites({ base, json }) {
 
         base("Articles" + suite)
           .select({
-            maxRecords: 12,
+            maxRecords: 50,
+            sort: [{ field: "Date", direction: "desc" }],
             view: "Gallery",
           })
           .eachPage(
@@ -76,16 +77,6 @@ function Actualites({ base, json }) {
   return (
     <div className="Actualite">
       <div className="bg relative"></div>
-      <br />
-      <br />
-      <br />
-      <br />
-      <br />
-      <br />
-      <br />
-      <br />
-      <br />
-      <br />
       <div className="div-info">
         <span>{json.actualites}</span>
         <br></br>
@@ -99,19 +90,19 @@ function Actualites({ base, json }) {
                 key={index}
                 onClick={() => handleClick(article.get("Url"))}
               >
-                <h1
+                <div
+                  className="article_back"
                   style={{
                     backgroundImage: `url(${
                       article.get("Image") ? article.get("Image")[0].url : ""
                     })`,
                   }}
-                >
-                  {article.get("Titre")}
-                </h1>
+                ></div>
+
                 <div className="article-ctn">
-                  {/* eslint-disable-next-line */}
+                  {/* eslint-disable-next-line  */}
                   <a className="a-tags">{article.get("Tags")}</a>
-                  <p>{article.get("Contenu").slice(0, 61)}...</p>
+                  <p>{article.get("Titre")}</p>
                 </div>
               </div>
             ))
@@ -125,3 +116,21 @@ function Actualites({ base, json }) {
 }
 
 export default Actualites;
+
+/** 
+                <h1
+                  style={{
+                    backgroundImage: `url(${
+                      article.get("Image") ? article.get("Image")[0].url : ""
+                    })`,
+                  }}
+                >
+                  {article.get("Titre")}
+                </h1>
+                <div className="article-ctn">
+                  {/* eslint-disable-next-line 
+                  <a className="a-tags">{article.get("Tags")}</a>
+                  <p>{article.get("Contenu").slice(0, 61)}...</p>
+                </div>
+
+**/

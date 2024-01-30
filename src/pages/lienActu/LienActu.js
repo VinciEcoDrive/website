@@ -48,10 +48,13 @@ function LienActu({ base }) {
         records[0].fields.Fichier === undefined
           ? [{ url: "" }]
           : records[0].fields.Fichier,
+      isFile: records[0].fields.Fichier == "" ? false : true,
     });
   }
 
-  //console.log(article.Fichier);
+  // console.log(article.isFile);
+  // console.log(article.Fichier);
+  // console.log(article.isUrl);
 
   return (
     <div className="Actualite" onLoad={getArticle}>
@@ -63,7 +66,7 @@ function LienActu({ base }) {
         <br></br>
         <h1>{article.Titre}</h1>
         <p data-aos="fade-up">
-          <ReactMarkdown children={article.Contenu} />
+          <ReactMarkdown children={article.Contenu} className="not_justify" />
 
           {article.Fichier === undefined ? null : (
             <a href={article.Fichier[0].url} target="_blank" rel="noreferrer">

@@ -77,7 +77,7 @@ function Partenaires({ base, json }) {
     }
     if (loaded2 === false) {
       loaded2 = true;
-      base("equipes")
+      base("Equipes")
         .select({
           view: "Grid view",
         })
@@ -146,9 +146,7 @@ function Partenaires({ base, json }) {
             <a href={partenaire.url} target="_blank">
               <div className="partenaire_profile">
                 <img alt={partenaire.name} src={partenaire.logo} />
-                <div>
-                  {partenaire.name} - {partenaire.level}
-                </div>
+                <div>{/* {partenaire.name} - {partenaire.level} */}</div>
               </div>
             </a>
           ))}

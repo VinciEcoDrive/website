@@ -4,6 +4,7 @@ import fs from "../../images/FS_white.png";
 import { useEffect, useState } from "react";
 import "./Home.css";
 import "../../App.css";
+import "../actu/Actualites.css";
 import { Link, useNavigate } from "react-router-dom";
 import Loading from "../../components/loading/Loading";
 import Partners from "../../components/partners/Partners";
@@ -34,6 +35,7 @@ function Home({ base, json }) {
         .select({
           // Selecting the first 3 records in Grid view:
           maxRecords: 3,
+          sort: [{ field: "Date", direction: "desc" }],
           view: "Grid view",
         })
         .eachPage(
@@ -153,17 +155,16 @@ function Home({ base, json }) {
                 key={index}
                 onClick={() => handleClick("/actualites/" + article.get("Url"))}
               >
-                <h1
+                <div
+                  className="article_back"
                   style={{
                     backgroundImage: `url(${article.get("Image")[0].url})`,
                   }}
-                >
-                  {article.get("Titre")}
-                </h1>
+                ></div>
                 <div className="article-ctn">
                   {/* eslint-disable-next-line */}
                   <a className="a-tags">{article.get("Tags")}</a>
-                  <p>{article.get("Contenu").slice(0, 61)}...</p>
+                  <p>{article.get("Titre")}</p>
                 </div>
               </div>
             ))}
@@ -183,7 +184,7 @@ function Home({ base, json }) {
               <div>
                 <p className="tit">Shell Eco Marathon</p>
                 <p className="dat">
-                  {json.mai} 2023
+                  {json.mai} 2024
                   <br></br>
                   <i>Nogaro, France</i>
                 </p>
@@ -195,7 +196,7 @@ function Home({ base, json }) {
               <div>
                 <p className="tit">Albi Eco Race</p>
                 <p className="dat">
-                  {json.mai} 2023
+                  {json.mai} 2024
                   <br></br>
                   <i>Albi, France</i>
                 </p>
@@ -207,7 +208,7 @@ function Home({ base, json }) {
               <div>
                 <p className="tit">Challenge Eco Green</p>
                 <p className="dat">
-                  {json.mai} 2023
+                  {json.mai} 2024
                   <br></br>
                   <i>Fay-de-Bretagne, France</i>
                 </p>
@@ -219,7 +220,7 @@ function Home({ base, json }) {
               <div>
                 <p className="tit">FS Germany</p>
                 <p className="dat">
-                  {json.objectif} 2024
+                  {json.objectif} 2025
                   <br></br>
                   <i>Hockenheim, Allemagne</i>
                 </p>

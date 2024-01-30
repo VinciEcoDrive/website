@@ -19,6 +19,7 @@ function Equipe({ base, json }) {
   const { link } = useParams();
   const navigate = useNavigate();
 
+  const [equipes, setEquipes] = useState([]);
   const [equipeInfos, setEquipeInfos] = useState({
     titre: "",
     image: "",
@@ -43,9 +44,7 @@ function Equipe({ base, json }) {
       // eslint-disable-next-line
       loaded = true;
 
-      var denomination_equipe = "";
-
-      // base("equipes")
+      // base("Equipes")
       //   .select({
       //     maxRecords: 20,
       //     view: "Grid view",
@@ -59,7 +58,55 @@ function Equipe({ base, json }) {
       //         setEquipeInfos({
       //           titre: record.get("page_title"),
       //           image: record.get("image")[0].url,
+      //           contenu: record.get("contenu"),
+      //           presentation: record.get("presentation"),
+      //           objectifs: record.get("objectifs"),
+      //           membres: [],
+      //         });
       //       }
+      //     });
+      //   });
+
+      // base("Equipes")
+      //   .select({
+      //     view: "Grid view",
+      //   })
+      //   .eachPage(
+      //     function page(records, fetchNextPage) {
+      //       records.forEach(function (record) {
+      //         if (
+      //           equipes.find((element) => element.titre === record.get("titre"))
+      //         ) {
+      //           console.log("Element already in array");
+      //         } else {
+      //           var element = {
+      //             titre:
+      //               json.langue === "fr"
+      //                 ? record.get("titre")
+      //                 : record.get("titre_en"),
+      //             classe: record.get("classe"),
+      //             url: record.get("url"),
+      //             contenu:
+      //               json.langue === "fr"
+      //                 ? record.get("contenu")
+      //                 : record.get("contenu_en"),
+      //             denomination: record.get("denomination"),
+      //           };
+      //           setEquipes((equipes) => [...equipes, element]);
+      //         }
+      //       });
+      //       fetchNextPage();
+      //     },
+      //     function done(err) {
+      //       if (err) {
+      //         console.error(err);
+      //         return;
+      //       }
+      //     }
+      //   );
+      // console.log(equipes);
+
+      var denomination_equipe = "";
 
       switch (link) {
         case "communication":
@@ -111,6 +158,7 @@ function Equipe({ base, json }) {
           denomination_equipe = "PE - Compo";
           break;
         case "systemes-embarques":
+          document.title = "SE";
           setEquipeInfos({
             titre: "Prototype d'Efficience - Équipe Systèmes Embarqués",
             image: se,
@@ -167,6 +215,9 @@ function Equipe({ base, json }) {
           });
           break;
       }
+
+      console.log(equipes);
+
       base("Membres_NE_PAS_MODIFIER")
         .select({
           maxRecords: 250,
@@ -254,10 +305,11 @@ function Equipe({ base, json }) {
         <div className="member-card">
           <img src={member.image} alt={member.nom}></img>
           <p className="member-name">{member.nom}</p>
-
+          {/* 
           <p className="member-role">
             {member.role} {member.grade}
           </p>
+           */}
         </div>
       </Link>
     );

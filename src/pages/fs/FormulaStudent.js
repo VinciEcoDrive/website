@@ -14,7 +14,7 @@ function FormulaStudent({ base, json }) {
   useEffect(() => {
     if (loaded === false) {
       loaded = true;
-      base("equipes")
+      base("Equipes")
         .select({
           view: "Grid view",
         })
@@ -57,15 +57,20 @@ function FormulaStudent({ base, json }) {
         <h1>{json.introduction}</h1>
         <p data-aos="fade-up">
           {json.formula_student_paragraph1}
-          <br></br>
+          <br />
+          <br />
           {json.formula_student_paragraph2}
-          <br></br>
+          <br />
+          <br />
           {json.formula_student_paragraph3}
-          <br></br>
+          <br />
+          <br />
           {json.formula_student_paragraph4}
-          <br></br>
+          <br />
+          <br />
           {json.formula_student_paragraph5}
-          <br></br>
+          <br />
+          <br />
           {json.formula_student_paragraph6}
         </p>
       </div>
