@@ -53,7 +53,10 @@ function Partenaires({ base, json }) {
       base("Partenaires")
         .select({
           maxRecords: 50,
-          sort: [{ field: "Level", direction: "desc" }],
+          sort: [
+            { field: "Level", direction: "asc" },
+            { field: "Name", direction: "asc" },
+          ],
           view: "Grid view",
         })
         .eachPage(function page(records, fetchNextPage) {
@@ -96,6 +99,9 @@ function Partenaires({ base, json }) {
                     json.langue === "fr"
                       ? record.get("contenu")
                       : record.get("contenu_en"),
+                  image: record.get("image")
+                    ? record.get("image")[0].url
+                    : part,
                 };
                 setEquipes((equipes) => [...equipes, element]);
               }

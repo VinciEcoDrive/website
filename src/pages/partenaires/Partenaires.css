@@ -2,44 +2,52 @@
     background-image: url("../../images/reunion-partenaires.jpg") !important;
 }
 
-.partenaire_container{
-    width: 70%;
-        margin: auto;
-        display: grid;
-        grid-template-columns: 1fr 1fr 1fr;
-        column-gap: 70px;
-        row-gap: 70px;
+.bureau {
+    background-image: url("../../images/bureau.jpg");
 }
-.partenaire_profile{
+
+.partenaire_container {
+    width: 70%;
+    margin: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    column-gap: 70px;
+    row-gap: 70px;
+}
+
+.partenaire_profile {
     text-align: center;
     font-size: 15px;
     color: black;
-    display: 
-    flex;
+    display:
+        flex;
     flex-direction: column;
     gap: 20px;
 }
-.partenaire_profile img{
+
+.partenaire_profile img {
     width: auto;
     height: 120px;
     aspect-ratio: 3/2;
-    object-fit:contain;
+    object-fit: contain;
 }
 
-@media screen and (max-width: 1400px){
-    .partenaire_container{
+@media screen and (max-width: 1400px) {
+    .partenaire_container {
         grid-template-columns: 1fr;
         gap: 60px;
     }
-    .partenaire_profile{
-        display:flex;
+
+    .partenaire_profile {
+        display: flex;
         flex-direction: column;
         gap: 30px;
     }
-    .partenaire_profile img{
+
+    .partenaire_profile img {
         height: 100px;
     }
-    
+
 }
 
 
