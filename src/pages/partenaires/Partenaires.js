@@ -343,7 +343,7 @@ function Partenaires({ base, json }) {
         <div className="big-width">
           <button className="mybutton btn-black">
             <a
-              href="https://drive.google.com/file/d/11jae5QyUYX1fCcJ-th7mT16566IbkE9l/view?usp=sharing"
+              href="https://drive.google.com/file/d/1zQgbuFoNR6A_x2s0-mbRNo2v2vLZnP4u/view?usp=sharing"
               target="_blank"
               className="a_none"
             >
@@ -366,7 +366,7 @@ function Partenaires({ base, json }) {
       <div className="div-info">
         <span>EQUIPE</span>
         <br></br>
-        <h1>Notre equipe</h1>
+        <h1>{json.nos_equipes}</h1>
         <div className="big-width">
           <div className="equipes">
             {equipes && equipes.length > 0 ? (
