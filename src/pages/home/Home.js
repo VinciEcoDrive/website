@@ -171,7 +171,9 @@ function Home({ base, json }) {
                 <div
                   className="article_back"
                   style={{
-                    backgroundImage: `url(${article.get("Image")[0].url})`,
+                    backgroundImage: `url(${
+                      article.get("Image") ? article.get("Image")[0].url : ""
+                    })`,
                   }}
                 ></div>
                 <div className="article-ctn">

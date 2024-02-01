@@ -99,6 +99,9 @@ function Partenaires({ base, json }) {
                     json.langue === "fr"
                       ? record.get("contenu")
                       : record.get("contenu_en"),
+                  image: record.get("image")
+                    ? record.get("image")[0].url
+                    : part,
                 };
                 setEquipes((equipes) => [...equipes, element]);
               }

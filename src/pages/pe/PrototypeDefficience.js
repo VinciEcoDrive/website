@@ -87,6 +87,8 @@ function PrototypeDefficience({ base, json }) {
     }
   }, []);
 
+  console.log(equipes);
+
   return (
     <div className="">
       <div className="bg pe"></div>

@@ -1,6 +1,7 @@
 import "./Actualites.css";
 import "../home/Home.css";
 import "../../App.css";
+import pe from "../../images/PE_white.png";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Loading from "../../components/loading/Loading";

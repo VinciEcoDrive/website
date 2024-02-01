@@ -54,6 +54,7 @@ span {
 
 img {
   user-select: none;
+  object-fit: cover;
 }
 
 .btn-special {

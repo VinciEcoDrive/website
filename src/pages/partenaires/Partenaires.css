@@ -2,6 +2,10 @@
     background-image: url("../../images/reunion-partenaires.jpg") !important;
 }
 
+.bureau{
+    background-image: url("../../images/bureau.jpg") ;
+}
+
 .partenaire_container{
     width: 70%;
         margin: auto;
