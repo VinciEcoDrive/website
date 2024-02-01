@@ -53,7 +53,10 @@ function Partenaires({ base, json }) {
       base("Partenaires")
         .select({
           maxRecords: 50,
-          sort: [{ field: "Level", direction: "desc" }],
+          sort: [
+            { field: "Level", direction: "asc" },
+            { field: "Name", direction: "asc" },
+          ],
           view: "Grid view",
         })
         .eachPage(function page(records, fetchNextPage) {

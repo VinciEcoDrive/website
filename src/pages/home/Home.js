@@ -1,6 +1,7 @@
 import Social from "../../components/social/Social";
 import pe from "../../images/PE_white.png";
 import fs from "../../images/FS_white.png";
+import nantes from "../../images/nantes.jpg";
 import { useEffect, useState } from "react";
 import "./Home.css";
 import "../../App.css";
@@ -11,6 +12,9 @@ import Partners from "../../components/partners/Partners";
 
 function Home({ base, json }) {
   document.title = json.titre_accueil;
+
+  const date = new Date();
+  const year = date.getFullYear();
 
   const navigate = useNavigate();
 
@@ -136,6 +140,15 @@ function Home({ base, json }) {
             </Link>
           </div>
         </div>
+
+        <div className="card-simple">
+          {/* <img src={fs} className="card-icon" alt="logo-nantes" /> */}
+          <img src={nantes} alt="logo-nantes" />
+          <div className="card-simple-ctn">
+            <div className="title">{json.presentation_nantes}</div>
+            {json.contenu_nantes}
+          </div>
+        </div>
       </div>
       <a href="/" class="taglink" name="articles">
         {" "}
@@ -220,7 +233,7 @@ function Home({ base, json }) {
               <div>
                 <p className="tit">FS Germany</p>
                 <p className="dat">
-                  {json.objectif} 2025
+                  {json.objectif} {year + 1}
                   <br></br>
                   <i>Hockenheim, Allemagne</i>
                 </p>
