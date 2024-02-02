@@ -288,50 +288,7 @@ function Partenaires({ base, json }) {
       </div>
       */}
       <div className="div-info">
-        <span>{json.soutenir}</span>
-        <br></br>
-        <h1>{json.pourquoi_nous_soutenir}</h1>
-        <p className="lineheight200">
-          {json.pourquoi_nous_soutenir_paragraph1}
-          <br></br>
-          {json.pourquoi_nous_soutenir_paragraph2}
-          <br></br>
-          {json.pourquoi_nous_soutenir_paragraph3}
-          <br></br>
-          {json.pourquoi_nous_soutenir_paragraph4}
-        </p>
-      </div>
-      <div className="div-info">
-        <span>{json.soutenir}</span>
-        <br></br>
-        <h1>{json.comment_nous_soutenir}</h1>
-        <p className="lineheight200">
-          {json.comment_nous_soutenir_paragraph1}
-          <br></br>
-          {json.comment_nous_soutenir_paragraph2}
-          <br></br>
-          {json.comment_nous_soutenir_paragraph3}
-          <br></br>
-          {json.comment_nous_soutenir_paragraph4}
-        </p>
-      </div>
-      <div className="div-info">
-        <span>{json.soutenir}</span>
-        <br></br>
-        <h1>{json.les_niveaux_de_partenariats}</h1>
-        <div className="big-width">
-          <p>
-            {json.les_niveaux_de_partenariats_paragraph1}
-            <br></br>
-            {json.les_niveaux_de_partenariats_paragraph2}
-          </p>
-          <p>
-            <img src={grille} alt="grille-partenariats"></img>
-          </p>
-        </div>
-      </div>
-      <div className="div-info">
-        <span>{json.soutenir}</span>
+        <span>{json.interesse}</span>
         <br></br>
         <h1>{json.decouvrir_notre_dossier_partenaire}</h1>
         <div className="big-width">
@@ -356,9 +313,61 @@ function Partenaires({ base, json }) {
           </button>
         </div>
       </div>
+      <div className="div-info">
+        <span>{json.soutenir}</span>
+        <br></br>
+        <h1>{json.pourquoi_nous_soutenir}</h1>
+        <p className="lineheight200">
+          {json.pourquoi_nous_soutenir_paragraph1}
+          <br></br>
+          <br></br>
+          {json.pourquoi_nous_soutenir_paragraph2}
+          <br></br>
+          <br></br>
+          {json.pourquoi_nous_soutenir_paragraph3}
+          <br></br>
+          <br></br>
+          {json.pourquoi_nous_soutenir_paragraph4}
+        </p>
+      </div>
+      <div className="div-info">
+        <span>{json.soutenir}</span>
+        <br></br>
+        <h1>{json.comment_nous_soutenir}</h1>
+        <p className="lineheight200">
+          {json.comment_nous_soutenir_paragraph1}
+          <br></br>
+          <br></br>
+          {json.comment_nous_soutenir_paragraph2}
+          <br></br>
+          <br></br>
+          {json.comment_nous_soutenir_paragraph3}
+          <br></br>
+          <br></br>
+          {json.comment_nous_soutenir_paragraph4}
+        </p>
+      </div>
+      <div className="div-info">
+        <span>{json.niveau}</span>
+        <br></br>
+        <h1>{json.les_niveaux_de_partenariats}</h1>
+        <div className="big-width">
+          <p>
+            {json.les_niveaux_de_partenariats_paragraph1}
+            <br></br>
+            <br></br>
+            {json.les_niveaux_de_partenariats_paragraph2}
+            <br />
+            <br />
+          </p>
+          <p>
+            <img src={grille} alt="grille-partenariats"></img>
+          </p>
+        </div>
+      </div>
 
       <div className="div-info">
-        <span>EQUIPE</span>
+        <span>{json.equipes}</span>
         <br></br>
         <h1>{json.nos_equipes}</h1>
         <div className="big-width">
