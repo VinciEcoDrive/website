@@ -134,16 +134,10 @@ function Partenaires({ base, json }) {
       <div className="bg partenaires"></div>
       <div className="div-info">
         <span>{json.partenaires}</span>
-        <br></br>
-        <h1>{json.nos_partenaires}</h1>
-        <p className="lineheight200">{json.partenaires_description}</p>
-      </div>
-      <div className="div-info">
-        <span>{json.partenaires}</span>
 
         <br />
 
-        <h1>{json.partenaire_officiel}</h1>
+        <h1>{json.nos_partenaires}</h1>
 
         <br />
         <br />

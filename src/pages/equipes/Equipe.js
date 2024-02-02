@@ -258,80 +258,40 @@ function Equipe({ base, json }) {
                 ],
               }));
             }
-            console.log(
-              record.get("Administrative_Team").includes(denomination_equipe),
-              denomination_equipe
-            );
-            if (denomination_equipe === "Bureau") {
-              if (
-                //record.get("Statut") !== "Membre" &&
-                //record.get("Statut") == "Bureau" &&
-                //record.get("InProject")
-                //record.get("Administrative_Team").includes("Bureau")
-                record.get("Nom") == "RICHARD" ||
-                record.get("Nom") == "PERIER" ||
-                record.get("Nom") == "VALESI"
-              ) {
-                setEquipeInfos((equipeInfos) => ({
-                  ...equipeInfos,
-                  membres: [
-                    ...equipeInfos.membres,
-                    {
-                      nom: record.get("Prenom") + " " + record.get("Nom"),
-                      role:
-                        record.get("Statut") === "lesCdP"
-                          ? "Chef de projet"
-                          : record.get("Statut") === "DT"
-                          ? "Directeur technique"
-                          : record.get("Statut"),
-                      lien:
-                        record.get("Prenom").toLowerCase() +
-                        "-" +
-                        record.get("Nom").toLowerCase(),
-                      image:
-                        record.get("image") !== undefined
-                          ? record.get("image")[0].url
-                          : stig,
-                      grade:
-                        record.get("Annee") !== undefined
-                          ? record.get("Annee")
-                          : "A0",
-                    },
-                  ],
-                }));
-              }
-            } else {
-              if (
-                record.get("Administrative_Team").includes(denomination_equipe)
-              ) {
-                setEquipeInfos((equipeInfos) => ({
-                  ...equipeInfos,
-                  membres: [
-                    ...equipeInfos.membres,
-                    {
-                      nom: record.get("Prenom") + " " + record.get("Nom"),
-                      role:
-                        record.get("Statut") === "lesCdP"
-                          ? "Chef de projet"
-                          : record.get("Statut") === "DT"
-                          ? "Directeur technique"
-                          : record.get("Statut"),
-                      lien:
-                        record.get("Prenom").toLowerCase() +
-                        "-" +
-                        record.get("Nom").toLowerCase(),
-                      image:
-                        record.get("image") !== undefined
-                          ? record.get("image")[0].url
-                          : stig,
-                      grade:
-                        record.get("Annee") !== undefined
-                          ? record.get("Annee")
-                          : "A0",
-                    },
-                  ],
-                }));
-              }
+            // console.log(
+            //   record.get("Administrative_Team").includes(denomination_equipe),
+            //   denomination_equipe
+            // );
+            if (
+              record.get("Administrative_Team").includes(denomination_equipe)
+            ) {
+              setEquipeInfos((equipeInfos) => ({
+                ...equipeInfos,
+                membres: [
+                  ...equipeInfos.membres,
+                  {
+                    nom: record.get("Prenom") + " " + record.get("Nom"),
+                    role:
+                      record.get("Statut") === "lesCdP"
+                        ? "Chef de projet"
+                        : record.get("Statut") === "DT"
+                        ? "Directeur technique"
+                        : record.get("Statut"),
+                    lien:
+                      record.get("Prenom").toLowerCase() +
+                      "-" +
+                      record.get("Nom").toLowerCase(),
+                    image:
+                      record.get("image") !== undefined
+                        ? record.get("image")[0].url
+                        : stig,
+                    grade:
+                      record.get("Annee") !== undefined
+                        ? record.get("Annee")
+                        : "A0",
+                  },
+                ],
+              }));
             }
           });
           fetchNextPage();
