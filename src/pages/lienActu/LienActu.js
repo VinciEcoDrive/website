@@ -3,6 +3,8 @@ import "../../App.css";
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
+import remarkRehype from "remark-rehype";
+import { Text } from "react";
 
 function LienActu({ base }) {
   window.scrollTo(0, 0);
@@ -66,7 +68,9 @@ function LienActu({ base }) {
         <br></br>
         <h1>{article.Titre}</h1>
         <p data-aos="fade-up">
-          <ReactMarkdown children={article.Contenu} className="not_justify" />
+          <ReactMarkdown remarkPlugins={[remarkRehype]}>
+            {article.Contenu}
+          </ReactMarkdown>
 
           <div style={article.isFile ? null : { display: "none" }}>
             {article.Fichier === undefined ? null : (

@@ -123,69 +123,97 @@ function Equipe({ base, json }) {
         })
         .eachPage(function page(records, fetchNextPage) {
           records.forEach(function (record) {
-            if (record.get("Technical_Team") === denomination_equipe) {
-              setEquipeInfos((equipeInfos) => ({
-                ...equipeInfos,
-                membres: [
-                  ...equipeInfos.membres,
-                  {
-                    nom: record.get("Prenom") + " " + record.get("Nom"),
-                    role:
-                      record.get("Statut") === "lesCdP"
-                        ? "Chef de projet"
-                        : record.get("Statut") === "DT"
-                        ? "Directeur technique"
-                        : record.get("Statut"),
-                    lien:
-                      record.get("Prenom").toLowerCase() +
-                      "-" +
-                      record.get("Nom").toLowerCase(),
-                    image:
-                      record.get("image") !== undefined
-                        ? record.get("image")[0].url
-                        : stig,
-                    grade:
-                      record.get("Annee") !== undefined
-                        ? record.get("Annee")
-                        : "A0",
-                  },
-                ],
-              }));
-            }
-            // console.log(
-            //   record.get("Administrative_Team").includes(denomination_equipe),
-            //   denomination_equipe
-            // );
-            if (
-              record.get("Administrative_Team").includes(denomination_equipe)
-            ) {
-              setEquipeInfos((equipeInfos) => ({
-                ...equipeInfos,
-                membres: [
-                  ...equipeInfos.membres,
-                  {
-                    nom: record.get("Prenom") + " " + record.get("Nom"),
-                    role:
-                      record.get("Statut") === "lesCdP"
-                        ? "Chef de projet"
-                        : record.get("Statut") === "DT"
-                        ? "Directeur technique"
-                        : record.get("Statut"),
-                    lien:
-                      record.get("Prenom").toLowerCase() +
-                      "-" +
-                      record.get("Nom").toLowerCase(),
-                    image:
-                      record.get("image") !== undefined
-                        ? record.get("image")[0].url
-                        : stig,
-                    grade:
-                      record.get("Annee") !== undefined
-                        ? record.get("Annee")
-                        : "A0",
-                  },
-                ],
-              }));
+            console.log(record.get("Nom"), record.get("Status"));
+            if (denomination_equipe == "Bureau") {
+              if (record.get("Statut") == denomination_equipe) {
+                setEquipeInfos((equipeInfos) => ({
+                  ...equipeInfos,
+                  membres: [
+                    ...equipeInfos.membres,
+                    {
+                      nom: record.get("Prenom") + " " + record.get("Nom"),
+                      role: "Chef de projet",
+                      lien:
+                        record.get("Prenom").toLowerCase() +
+                        "-" +
+                        record.get("Nom").toLowerCase(),
+                      image:
+                        record.get("image") !== undefined
+                          ? record.get("image")[0].url
+                          : stig,
+                      grade:
+                        record.get("Annee") !== undefined
+                          ? record.get("Annee")
+                          : "A0",
+                    },
+                  ],
+                }));
+              }
+            } else {
+              if (record.get("Technical_Team") === denomination_equipe) {
+                setEquipeInfos((equipeInfos) => ({
+                  ...equipeInfos,
+                  membres: [
+                    ...equipeInfos.membres,
+                    {
+                      nom: record.get("Prenom") + " " + record.get("Nom"),
+                      role:
+                        record.get("Statut") === "lesCdP"
+                          ? "Chef de projet"
+                          : record.get("Statut") === "DT"
+                          ? "Directeur technique"
+                          : record.get("Statut"),
+                      lien:
+                        record.get("Prenom").toLowerCase() +
+                        "-" +
+                        record.get("Nom").toLowerCase(),
+                      image:
+                        record.get("image") !== undefined
+                          ? record.get("image")[0].url
+                          : stig,
+                      grade:
+                        record.get("Annee") !== undefined
+                          ? record.get("Annee")
+                          : "A0",
+                    },
+                  ],
+                }));
+              }
+              // console.log(
+              //   record.get("Administrative_Team").includes(denomination_equipe),
+              //   denomination_equipe
+              // );
+              else if (
+                record.get("Administrative_Team").includes(denomination_equipe)
+              ) {
+                setEquipeInfos((equipeInfos) => ({
+                  ...equipeInfos,
+                  membres: [
+                    ...equipeInfos.membres,
+                    {
+                      nom: record.get("Prenom") + " " + record.get("Nom"),
+                      role:
+                        record.get("Statut") === "lesCdP"
+                          ? "Chef de projet"
+                          : record.get("Statut") === "DT"
+                          ? "Directeur technique"
+                          : record.get("Statut"),
+                      lien:
+                        record.get("Prenom").toLowerCase() +
+                        "-" +
+                        record.get("Nom").toLowerCase(),
+                      image:
+                        record.get("image") !== undefined
+                          ? record.get("image")[0].url
+                          : stig,
+                      grade:
+                        record.get("Annee") !== undefined
+                          ? record.get("Annee")
+                          : "A0",
+                    },
+                  ],
+                }));
+              }
             }
           });
           fetchNextPage();
