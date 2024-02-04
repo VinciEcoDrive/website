@@ -3,6 +3,8 @@ import "../../App.css";
 import "./PrototypeDefficience.css";
 import { useEffect, useState } from "react";
 import Loading from "../../components/loading/Loading";
+import TeamCards from "../../components/cards/TeamCards";
+import CompetCards from "../../components/cards/CompetCards";
 
 function PrototypeDefficience({ base, json }) {
   document.title = json.titre_prototype_d_efficience;
@@ -11,50 +13,10 @@ function PrototypeDefficience({ base, json }) {
   const [competes, setCompetes] = useState([]);
 
   var loaded = false;
-
   useEffect(() => {
     if (loaded === false) {
       loaded = true;
-      base("Equipes")
-        .select({
-          view: "Grid view",
-        })
-        .eachPage(
-          function page(records, fetchNextPage) {
-            records.forEach(function (record) {
-              if (record.get("projet").includes("pe")) {
-                if (
-                  equipes.find(
-                    (element) => element.titre === record.get("titre")
-                  )
-                ) {
-                  console.log("Element already in array");
-                } else {
-                  var element = {
-                    titre:
-                      json.langue === "fr"
-                        ? record.get("titre")
-                        : record.get("titre_en"),
-                    classe: record.get("classe"),
-                    url: record.get("url"),
-                    contenu:
-                      json.langue === "fr"
-                        ? record.get("contenu")
-                        : record.get("contenu_en"),
-                  };
-                  setEquipes((equipes) => [...equipes, element]);
-                }
-              }
-            });
-            fetchNextPage();
-          },
-          function done(err) {
-            if (err) {
-              console.error(err);
-              return;
-            }
-          }
-        );
+
       base("competitions")
         .select({
           sort: [{ field: "titre", direction: "asc" }],
@@ -116,6 +78,8 @@ function PrototypeDefficience({ base, json }) {
         <span>{json.equipes}</span>
         <br></br>
         <h1>{json.presentation_equipes_pe}</h1>
+        <TeamCards base={base} json={json} equipeInclude={"pe"}></TeamCards>
+        {/* 
         <div className="equipes">
           {equipes && equipes.length > 0 ? (
             equipes.map((equipe) => (
@@ -135,26 +99,13 @@ function PrototypeDefficience({ base, json }) {
             <Loading />
           )}
         </div>
+         */}
       </div>
       <div className="div-info">
         <span>{json.les_competitions}</span>
         <br></br>
         <h1>{json.presentation_competitions}</h1>
-        <div className="equipes">
-          {competes ? (
-            competes.map((compet) => (
-              <div className="equipe">
-                <div className={"equipe-img " + compet.classe}></div>
-                <div className="equipe-ctn">
-                  <div className="equipe-title">{compet.titre}</div>
-                  {compet.contenu}
-                </div>
-              </div>
-            ))
-          ) : (
-            <Loading />
-          )}
-        </div>
+        <CompetCards base={base} json={json}></CompetCards>
       </div>
     </div>
   );

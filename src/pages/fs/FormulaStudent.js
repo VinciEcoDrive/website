@@ -8,51 +8,9 @@ import TeamCards from "../../components/cards/TeamCards";
 function FormulaStudent({ base, json }) {
   document.title = json.titre_formula_student;
 
-  const [equipes, setEquipes] = useState([]);
-
-  var loaded = false;
-
-  useEffect(() => {
-    if (loaded === false) {
-      loaded = true;
-      base("Equipes")
-        .select({
-          view: "Grid view",
-        })
-        .eachPage(
-          function page(records, fetchNextPage) {
-            records.forEach(function (record) {
-              if (record.get("projet").includes("fs")) {
-                var element = {
-                  titre:
-                    json.langue === "fr"
-                      ? record.get("titre")
-                      : record.get("titre_en"),
-                  classe: record.get("classe"),
-                  url: record.get("url"),
-                  contenu:
-                    json.langue === "fr"
-                      ? record.get("contenu")
-                      : record.get("contenu_en"),
-                };
-                setEquipes((equipes) => [...equipes, element]);
-              }
-            });
-            fetchNextPage();
-          },
-          function done(err) {
-            if (err) {
-              console.error(err);
-              return;
-            }
-          }
-        );
-    }
-  }, []);
-
-  console.log("equipes");
-  console.log(equipes);
-  console.log(equipes[0]);
+  // console.log("equipes");
+  // console.log(equipes);
+  // console.log(equipes[0]);
 
   return (
     <div className="">
@@ -84,7 +42,8 @@ function FormulaStudent({ base, json }) {
         <span>{json.equipes}</span>
         <br></br>
         <h1>{json.presentation_quipes_fs}</h1>
-        <TeamCards base={base} json={json} equipe={equipes[0]}></TeamCards>
+        <TeamCards base={base} json={json} equipeInclude={"fs"}></TeamCards>
+        {/* 
         <div className="equipes">
           {equipes && equipes.length > 0 ? (
             equipes.map((equipe) => (
@@ -104,6 +63,7 @@ function FormulaStudent({ base, json }) {
             <Loading />
           )}
         </div>
+ */}
       </div>
     </div>
   );

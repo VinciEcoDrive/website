@@ -33,11 +33,11 @@ import comm from "../../images/fs_aero.jpg";
 import grille from "../../images/grille-partenariats.png";
 import "./Partenaires.css";
 import "../../App.css";
+import TeamCards from "../../components/cards/TeamCards";
 
 function Partenaires({ base, json }) {
   document.title = json.titre_partenaires;
 
-  const [equipes, setEquipes] = useState([]);
   //Image: records[0].fields.Image[0].url,
   const [partInfos, setPartInfos] = useState({
     documents: [{ file: "" }],
@@ -45,7 +45,6 @@ function Partenaires({ base, json }) {
   const [partenaires, setPartenaires] = useState([]);
 
   var loaded = false;
-  var loaded2 = false;
 
   useEffect(() => {
     if (loaded === false) {
@@ -78,44 +77,6 @@ function Partenaires({ base, json }) {
           fetchNextPage();
         });
     }
-    if (loaded2 === false) {
-      loaded2 = true;
-      base("Equipes")
-        .select({
-          view: "Grid view",
-        })
-        .eachPage(
-          function page(records, fetchNextPage) {
-            records.forEach(function (record) {
-              if (record.get("projet").includes("na")) {
-                var element = {
-                  titre:
-                    json.langue === "fr"
-                      ? record.get("titre")
-                      : record.get("titre_en"),
-                  classe: record.get("classe"),
-                  url: record.get("url"),
-                  contenu:
-                    json.langue === "fr"
-                      ? record.get("contenu")
-                      : record.get("contenu_en"),
-                  image: record.get("image")
-                    ? record.get("image")[0].url
-                    : part,
-                };
-                setEquipes((equipes) => [...equipes, element]);
-              }
-            });
-            fetchNextPage();
-          },
-          function done(err) {
-            if (err) {
-              console.error(err);
-              return;
-            }
-          }
-        );
-    }
 
     // base("Documents")
     //   .select({ maxRecords: 5, view: "Grid view" })
@@ -126,8 +87,6 @@ function Partenaires({ base, json }) {
     //     });
     //   });
   }, [base]);
-
-  console.log(equipes);
 
   return (
     <div className="">
@@ -371,25 +330,7 @@ function Partenaires({ base, json }) {
         <br></br>
         <h1>{json.nos_equipes}</h1>
         <div className="big-width">
-          <div className="equipes">
-            {equipes && equipes.length > 0 ? (
-              equipes.map((equipe) => (
-                <Link to={"/equipe/" + equipe.url}>
-                  <div className="equipe">
-                    <div className={"equipe-img " + equipe.classe}></div>
-                    <div className="equipe-ctn">
-                      <div className="equipe-title border-left-red">
-                        {json.team} {equipe.titre}
-                      </div>
-                      {equipe.contenu}
-                    </div>
-                  </div>
-                </Link>
-              ))
-            ) : (
-              <Loading />
-            )}
-          </div>
+          <TeamCards base={base} json={json} equipeInclude={"na"}></TeamCards>
         </div>
       </div>
     </div>
