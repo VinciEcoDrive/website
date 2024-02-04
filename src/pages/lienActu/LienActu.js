@@ -44,16 +44,16 @@ function LienActu({ base }) {
       Contenu: records[0].fields.Contenu,
       Date: records[0].fields.Date,
       Tags: records[0].fields.Tags,
+      isFile: records[0].fields.Fichier === undefined ? false : true,
       Fichier:
         records[0].fields.Fichier === undefined
           ? [{ url: "" }]
           : records[0].fields.Fichier,
-      isFile: records[0].fields.Fichier == "" ? false : true,
     });
   }
 
-  // console.log(article.isFile);
-  // console.log(article.Fichier);
+  console.log(article.isFile);
+  console.log(article.Fichier);
   // console.log(article.isUrl);
 
   return (
@@ -68,12 +68,19 @@ function LienActu({ base }) {
         <p data-aos="fade-up">
           <ReactMarkdown children={article.Contenu} className="not_justify" />
 
+          <div style={article.isFile ? null : { display: "none" }}>
+            {article.Fichier === undefined ? null : (
+              <a href={article.Fichier[0].url} target="_blank" rel="noreferrer">
+                <button className="btn-special">Ouvrir le fichier</button>
+              </a>
+            )}
+          </div>
+          {/* 
           {article.Fichier === undefined ? null : (
             <a href={article.Fichier[0].url} target="_blank" rel="noreferrer">
               <button className="btn-special">Ouvrir le fichier</button>
             </a>
           )}
-          {/* 
           article.Fichier === undefined ? null : article.Fichier[0].type !==
             "application/pdf" ? null : (
             <object

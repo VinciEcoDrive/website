@@ -299,8 +299,6 @@ function Equipe({ base, json }) {
     }
   }, [link, base]);
 
-  console.log(equipeInfos);
-
   for (let member of equipeInfos.membres) {
     all_members.push(
       <Link to={"/contact/" + member.lien}>
@@ -309,13 +307,15 @@ function Equipe({ base, json }) {
           <p className="member-name">{member.nom}</p>
           {/* 
           <p className="member-role">
-            {member.role} {member.grade}
+          {member.role} {member.grade}
           </p>
-           */}
+        */}
         </div>
       </Link>
     );
   }
+
+  console.log(equipeInfos);
 
   return (
     <div className="Equipes">

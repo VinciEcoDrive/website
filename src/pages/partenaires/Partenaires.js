@@ -288,7 +288,7 @@ function Partenaires({ base, json }) {
       </div>
       */}
       <div className="div-info">
-        <span>{json.interesse}</span>
+        <span>{json.dossier}</span>
         <br></br>
         <h1>{json.decouvrir_notre_dossier_partenaire}</h1>
         <div className="big-width">
@@ -331,7 +331,7 @@ function Partenaires({ base, json }) {
         </p>
       </div>
       <div className="div-info">
-        <span>{json.soutenir}</span>
+        <span>{json.interesse}</span>
         <br></br>
         <h1>{json.comment_nous_soutenir}</h1>
         <p className="lineheight200">
