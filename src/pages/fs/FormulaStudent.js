@@ -3,6 +3,7 @@ import "../../App.css";
 import "./FormulaStudent.css";
 import { useEffect, useState } from "react";
 import Loading from "../../components/loading/Loading";
+import TeamCards from "../../components/cards/TeamCards";
 
 function FormulaStudent({ base, json }) {
   document.title = json.titre_formula_student;
@@ -48,6 +49,11 @@ function FormulaStudent({ base, json }) {
         );
     }
   }, []);
+
+  console.log("equipes");
+  console.log(equipes);
+  console.log(equipes[0]);
+
   return (
     <div className="">
       <div className="bg fs"></div>
@@ -78,6 +84,7 @@ function FormulaStudent({ base, json }) {
         <span>{json.equipes}</span>
         <br></br>
         <h1>{json.presentation_quipes_fs}</h1>
+        <TeamCards base={base} json={json} equipe={equipes[0]}></TeamCards>
         <div className="equipes">
           {equipes && equipes.length > 0 ? (
             equipes.map((equipe) => (
