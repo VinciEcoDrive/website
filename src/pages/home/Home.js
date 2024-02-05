@@ -141,7 +141,7 @@ function Home({ base, json }) {
           </div>
         </div>
 
-        <div className="card-simple">
+        <div className="card-simple card-red">
           {/* <img src={fs} className="card-icon" alt="logo-nantes" /> */}
           <img src={nantes} alt="logo-nantes" />
           <div className="card-simple-ctn">
