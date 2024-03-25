@@ -1,5 +1,6 @@
 import "../../App.css";
 import "./Contact.css";
+import Social from "../../components/social/Social";
 
 function Contact({ base, json }) {
   document.title = json.titre_contact;
@@ -72,6 +73,7 @@ function Contact({ base, json }) {
                 {json.email_contact}
               </a>
             </p>
+            {/* 
             <div className="form">
               <div className="form-element-45">
                 <label className="label">{json.prenom}*</label>
@@ -121,11 +123,13 @@ function Contact({ base, json }) {
                 {json.envoyer_votre_message}
               </button>
             </div>
+            */}
           </div>
           <div className="pright"></div>
           <div id="message-form">{json.message_envoye_avec_succes}</div>
         </div>
       </div>
+      <Social json={json} />
     </div>
   );
 }
