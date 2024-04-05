@@ -18,7 +18,12 @@ cd VED-Website
 npm install
 npm start
 ```
-Create ```.env``` file 
+Create ```.env``` file in the root folder
+add ```REACT_APP_API=``` and an personal access token from Airtable developer settings with these options: 
+-name: VED-Website
+-scopes: read/write
+-bases: SiteSunil
+-tables: all
 
 todo create `.env.local`... files with: 
 require('dotenv').config({ path: `.env.${process.env.NODE_ENV}` })
