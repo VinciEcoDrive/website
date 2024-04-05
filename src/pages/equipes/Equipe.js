@@ -15,6 +15,38 @@ import error_404 from "../../images/404.jpg";
 import Loading from "../../components/loading/Loading";
 import { useNavigate } from "react-router-dom";
 
+// select().all()
+/*
+Record
+  fields: 
+    Administrative_Team: (2) ['Bureau', 'Communication']
+    Annee: "A4"
+    Calculation: "CHOUKROUN\n Nathan"
+    Description: "Directeur des **systemes embarqués **\n"
+    Ecole: "ESILV"
+    Email: "redacted@example.invalid"
+    Etranger: "Non"
+    Nom: "CHOUKROUN\n"
+    Prenom: "Nathan"
+    Statut: "DT"
+    Technical_Team: "Systèmes embarqués"
+    image: Array(1)
+      0: 
+      filename: "Nathan Choukroun.jpg"
+      height: 1800
+      id: "att7GKajFQwfbUAAQ"
+      size: 173733
+      thumbnails: 
+        full: {url: 'https://v5.airtableusercontent.com/v3/u/27/27/1712…73EmA/2O27KxGj0NMe2QszndgV6tMkZSSY2ktVZuenAI1QCvM', width: 1200, height: 1800}
+        large: {url: 'https://v5.airtableusercontent.com/v3/u/27/27/1712…JgO6w/jOSZb9WeDs9lAXwUllG5AckVFJfNtJn7sfe6-bAJV_E', width: 512, height: 768}
+        small: {url: 'https://v5.airtableusercontent.com/v3/u/27/27/1712…IyWtw/WlRtOaUFnKveryWzl8kvBGxuTg429SGjZOv4Caxy6GE', width: 24, height: 36}
+      type: "image/jpeg"
+      url: "https://v5.airtableusercontent.com/v3/u/27/27/1712340000000/_1nFcayb6XmNudjgfET1iQ/T8VfTtC4_zW2Pjr8ZBI5_NqrFXk-qJ4XMHDWpFLWjVkZVfte2I8u-1_l2Zpzmdf_ch9wYlZgrpcjNvmkIrNCus_SCmtZ4qufZ6YcUsWiNcOQKtLClf5Vu3nvT9GcITulCgp-ELqleSuYZaruRb9PSA/SKEaTcVsUReWC3FRz5W9BRG1lczzK3dcTJD60esLBlc"
+      width: 1200
+  id: 
+  "recJGBJ9xOznB81Go"
+*/
+
 function Equipe({ base, json }) {
   const { link } = useParams();
   const navigate = useNavigate();
@@ -35,220 +67,131 @@ function Equipe({ base, json }) {
     ],
   });
 
+  const [allMembers, setAllMembers] = useState([]);
+
   var all_members = [];
 
   var loaded = false;
 
   useEffect(() => {
-    if (loaded === false) {
-      // eslint-disable-next-line
-      loaded = true;
+    base("Equipes")
+      .select({
+        maxRecords: 20,
+      })
+      .eachPage(function page(records, fetchNextPage) {
+        records.forEach(function (record) {
+          if (record.get("url") === link) {
+            //console.log("denom link ", record.get("denomination"), link);
 
-      base("Equipes")
-        .select({
-          maxRecords: 20,
-          view: "Grid view",
-        })
-        .eachPage(function page(records, fetchNextPage) {
-          records.forEach(function (record) {
-            console.log(record.get("url"), link);
-            if (record.get("url") === link) {
-              denomination_equipe = record.get("denomination");
-              document.title = record.get("page_title") + " - Vinci Eco Drive";
-              setEquipeInfos({
-                titre: record.get("page_title"),
-                url: record.get("url"),
-                image: record.get("image") ? record.get("image")[0].url : part,
-                contenu: record.get("contenu"),
-                presentation: record.get("presentation"),
-                objectifs: record.get("objectif"),
-                membres: [],
-              });
-            }
-          });
+            document.title = record.get("page_title") + " - Vinci Eco Drive";
+            setEquipeInfos({
+              titre: record.get("page_title"),
+              denomination: record.get("denomination"),
+              url: record.get("url"),
+              image: record.get("image") ? record.get("image")[0].url : part,
+              contenu: record.get("contenu"),
+              presentation: record.get("presentation"),
+              objectifs: record.get("objectif"),
+              membres: [],
+            });
+          }
         });
-
-      console.log(equipeInfos);
-      // base("Equipes")
-      //   .select({
-      //     view: "Grid view",
-      //   })
-      //   .eachPage(
-      //     function page(records, fetchNextPage) {
-      //       records.forEach(function (record) {
-      //         if (
-      //           equipes.find((element) => element.titre === record.get("titre"))
-      //         ) {
-      //           console.log("Element already in array");
-      //         } else {
-      //           var element = {
-      //             titre:
-      //               json.langue === "fr"
-      //                 ? record.get("titre")
-      //                 : record.get("titre_en"),
-      //             classe: record.get("classe"),
-      //             url: record.get("url"),
-      //             contenu:
-      //               json.langue === "fr"
-      //                 ? record.get("contenu")
-      //                 : record.get("contenu_en"),
-      //             denomination: record.get("denomination"),
-      //           };
-      //           setEquipes((equipes) => [...equipes, element]);
-      //         }
-      //       });
-      //       fetchNextPage();
-      //     },
-      //     function done(err) {
-      //       if (err) {
-      //         console.error(err);
-      //         return;
-      //       }
-      //     }
-      //   );
-      // console.log(equipes);
-
-      var denomination_equipe = equipeInfos.denomination_equipe;
-      console.log(equipeInfos.url, link);
-
-      base("Membres_NE_PAS_MODIFIER")
-        .select({
-          maxRecords: 250,
-          sort: [
-            { field: "Statut", direction: "desc" },
-            { field: "Annee", direction: "desc" },
-            { field: "Nom", direction: "asc" },
-          ],
-          view: "Grid view",
-        })
-        .eachPage(function page(records, fetchNextPage) {
-          records.forEach(function (record) {
-            console.log(record.get("Nom"), record.get("Status"));
-            if (denomination_equipe == "Bureau") {
-              if (record.get("Statut") == denomination_equipe) {
-                setEquipeInfos((equipeInfos) => ({
-                  ...equipeInfos,
-                  membres: [
-                    ...equipeInfos.membres,
-                    {
-                      nom: record.get("Prenom") + " " + record.get("Nom"),
-                      role: "Chef de projet",
-                      lien:
-                        record.get("Prenom").toLowerCase() +
-                        "-" +
-                        record.get("Nom").toLowerCase(),
-                      image:
-                        record.get("image") !== undefined
-                          ? record.get("image")[0].url
-                          : stig,
-                      grade:
-                        record.get("Annee") !== undefined
-                          ? record.get("Annee")
-                          : "A0",
-                    },
-                  ],
-                }));
-              }
-            } else {
-              if (record.get("Technical_Team") === denomination_equipe) {
-                setEquipeInfos((equipeInfos) => ({
-                  ...equipeInfos,
-                  membres: [
-                    ...equipeInfos.membres,
-                    {
-                      nom: record.get("Prenom") + " " + record.get("Nom"),
-                      role:
-                        record.get("Statut") === "lesCdP"
-                          ? "Chef de projet"
-                          : record.get("Statut") === "DT"
-                          ? "Directeur technique"
-                          : record.get("Statut"),
-                      lien:
-                        record.get("Prenom").toLowerCase() +
-                        "-" +
-                        record.get("Nom").toLowerCase(),
-                      image:
-                        record.get("image") !== undefined
-                          ? record.get("image")[0].url
-                          : stig,
-                      grade:
-                        record.get("Annee") !== undefined
-                          ? record.get("Annee")
-                          : "A0",
-                    },
-                  ],
-                }));
-              }
-              // console.log(
-              //   record.get("Administrative_Team").includes(denomination_equipe),
-              //   denomination_equipe
-              // );
-              else if (
-                record.get("Administrative_Team").includes(denomination_equipe)
-              ) {
-                setEquipeInfos((equipeInfos) => ({
-                  ...equipeInfos,
-                  membres: [
-                    ...equipeInfos.membres,
-                    {
-                      nom: record.get("Prenom") + " " + record.get("Nom"),
-                      role:
-                        record.get("Statut") === "lesCdP"
-                          ? "Chef de projet"
-                          : record.get("Statut") === "DT"
-                          ? "Directeur technique"
-                          : record.get("Statut"),
-                      lien:
-                        record.get("Prenom").toLowerCase() +
-                        "-" +
-                        record.get("Nom").toLowerCase(),
-                      image:
-                        record.get("image") !== undefined
-                          ? record.get("image")[0].url
-                          : stig,
-                      grade:
-                        record.get("Annee") !== undefined
-                          ? record.get("Annee")
-                          : "A0",
-                    },
-                  ],
-                }));
-              }
-            }
-          });
-          fetchNextPage();
-        });
-    }
-
-    if (equipeInfos.url == link) {
-      //navigate("/");
-      setEquipeInfos({
-        titre: "Équipe non trouvée",
-        image: error_404,
-        presentation: "L'équipe n'a pas été trouvée",
-        objectifs: "",
-        membres: [],
       });
+
+    console.log(equipeInfos);
+
+    base("Membres_NE_PAS_MODIFIER")
+      .select({
+        maxRecords: 200,
+        sort: [
+          { field: "Statut", direction: "desc" },
+          { field: "Annee", direction: "desc" },
+          { field: "Nom", direction: "asc" },
+        ],
+      })
+      .all()
+      .then((records) => {
+        setAllMembers(records);
+      });
+  }, [base]);
+
+  var render_members = false;
+
+  for (let member of allMembers) {
+    // add conditions here to filter members
+
+    // to force everyone to take a nice picture
+    if (member.fields.image === undefined) continue;
+    // or put a stig
+    if (member.fields.image === undefined) {
+      member.fields.image = [
+        {
+          url: "",
+        },
+      ];
     }
-  }, [link, base]);
-
-  for (let member of equipeInfos.membres) {
-    all_members.push(
-      <Link to={"/contact/" + member.lien}>
-        <div className="member-card">
-          <img src={member.image} alt={member.nom}></img>
-          <p className="member-name">{member.nom}</p>
-          {/* 
-          <p className="member-role">
-          {member.role} {member.grade}
-          </p>
-        */}
-        </div>
-      </Link>
-    );
+    //console.log("equipe" + link);
+    //if (member.fields.Statut !== "DT") continue;
+    if (equipeInfos.denomination == "Bureau") {
+      if (member.fields.Statut == equipeInfos.denomination) {
+        all_members.push(
+          <Link to={"/contact/" + member.lien}>
+            <div className="member-card">
+              <img
+                alt={member.fields.Calculation}
+                src={
+                  member.fields.image[0].url !== ""
+                    ? member.fields.image[0].url
+                    : stig
+                }
+              />
+              <p className="member-name">{member.fields.Calculation}</p>
+            </div>
+          </Link>
+        );
+      }
+    } else {
+      if (member.fields.Technical_Team == equipeInfos.denomination) {
+        all_members.push(
+          <Link to={"/contact/" + member.lien}>
+            <div className="member-card">
+              <img
+                alt={member.fields.Calculation}
+                src={
+                  member.fields.image[0].url !== ""
+                    ? member.fields.image[0].url
+                    : stig
+                }
+              />
+              <p className="member-name">{member.fields.Calculation}</p>
+            </div>
+          </Link>
+        );
+      } else if (
+        member.fields.Administrative_Team.includes(equipeInfos.denomination)
+      ) {
+        console.log("Administrative_Team" + member.fields.Administrative_Team);
+        all_members.push(
+          <Link to={"/contact/" + member.lien}>
+            <div className="member-card">
+              <img
+                alt={member.fields.Calculation}
+                src={
+                  member.fields.image[0].url !== ""
+                    ? member.fields.image[0].url
+                    : stig
+                }
+              />
+              <p className="member-name">{member.fields.Calculation}</p>
+            </div>
+          </Link>
+        );
+      }
+    }
   }
-
-  console.log(equipeInfos);
+  //console.log("allMembers");
+  //console.log(allMembers);
+  console.log(all_members);
 
   return (
     <div className="Equipes">
@@ -277,15 +220,13 @@ function Equipe({ base, json }) {
           </p>
         </div>
       )}
-      {equipeInfos.membres.length === 0 && <Loading />}
-      {equipeInfos.membres.length > 0 && (
-        <div className="div-info">
-          <span>Membres</span>
-          <br></br>
-          <h1>Membres</h1>
-          <div className="member-cards">{all_members}</div>
-        </div>
-      )}
+
+      <div className="div-info">
+        <span>Membres</span>
+        <br></br>
+        <h1>Membres</h1>
+        <div className="member-cards">{all_members}</div>
+      </div>
     </div>
   );
 }
