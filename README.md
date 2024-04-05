@@ -18,4 +18,56 @@ cd VED-Website
 npm install
 npm start
 ```
+Create ```.env``` file 
+
+todo create `.env.local`... files with: 
+require('dotenv').config({ path: `.env.${process.env.NODE_ENV}` })
+
+## TODO
+
+page Projets
+page teams
+
+
+partenaire vivatech
+
+pas de nos partenaire et changer texte 
+separe partenaire level
+photo equipe bureau
+mention margin
+
+
+article Dassalt
+Arcticle Refonte
+
+Check all phone 
+legal phone margin
+logo home link 
+
+equipe bureau 
+
+DONE 404 equipe to default route
+check 404 autre
+
+auto resize image smaller by http request
+
+url + contact_fullname
+
+navbar diseappear not on new link if not here
+
+DONE equipe part a la fin de partenaire
+DONE equipe comm a la fin de fs et pe
+
+Verifier et traduire tous les textes
+(dans chaque equipe dans chaque article)
+
+
+Use languages
+i18n
+en fr json files
+json.text
+changeLanguage()
+var dictionnaire
+Homejs settext
+init localstorage txt 
 
