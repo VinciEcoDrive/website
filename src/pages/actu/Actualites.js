@@ -100,7 +100,7 @@ function Actualites({ base, json }) {
       GetBase(base, "Articles", 100, [{ field: "Date", direction: "desc" }])
     ); */
 
-    getArticles();
+    getArticlesOld();
     console.log("allArticles", allArticles);
     // eslint-disable-next-line
   }, []);
