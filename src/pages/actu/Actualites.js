@@ -14,6 +14,7 @@ function Actualites({ base, json }) {
   const navigate = useNavigate();
 
   const [allArticles, setAllArticles] = useState([]);
+  const [allMembers, setAllMembers] = useState([]);
 
   var loaded = false;
 
@@ -90,6 +91,22 @@ function Actualites({ base, json }) {
     }
   }
 
+  function getMembre() {
+    base("Membres_NE_PAS_MODIFIER")
+      .select({
+        maxRecords: 200,
+        sort: [
+          { field: "Statut", direction: "desc" },
+          { field: "Annee", direction: "desc" },
+          { field: "Nom", direction: "asc" },
+        ],
+      })
+      .all()
+      .then((records) => {
+        setAllMembers(records);
+      });
+  }
+
   function handleClick(url) {
     navigate(url);
   }
@@ -99,8 +116,9 @@ function Actualites({ base, json }) {
     setAllArticles(
       GetBase(base, "Articles", 100, [{ field: "Date", direction: "desc" }])
     ); */
+    getMembre();
+    getArticles();
 
-    getArticlesOld();
     console.log("allArticles", allArticles);
     // eslint-disable-next-line
   }, []);
