@@ -121,7 +121,7 @@ function Actualites({ base, json }) {
 
     console.log("allArticles", allArticles);
     // eslint-disable-next-line
-  }, []);
+  }, [base]);
 
   return (
     <div className="Actualite">
