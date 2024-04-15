@@ -32,23 +32,18 @@ require('dotenv').config({ path: `.env.${process.env.NODE_ENV}` })
 
 ## TODO
 
-page Projets
-page teams
-
 partenaire vivatech
-page projet Nantes avec photos des membres
 
-pas de nos partenaire et changer texte 
-separe partenaire level
-photo equipe bureau
-mention margin
+DONE pas de nos partenaire et changer texte 
+DONE separe partenaire level
+DONE photo equipe bureau
+DONE mention margin
 
 
 article Dassalt
 Arcticle Refonte
 
 Check all phone 
-legal phone margin
 logo home link 
 
 DONE 404 equipe to default route
@@ -66,6 +61,12 @@ DONE equipe comm a la fin de fs et pe
 Verifier et traduire tous les textes
 (dans chaque equipe dans chaque article)
 
+## For later
+
+page Projets
+page teams
+
+page projet Nantes avec photos des membres
 
 ## Use languages
 i18n
