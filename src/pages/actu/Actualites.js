@@ -116,8 +116,8 @@ function Actualites({ base, json }) {
     setAllArticles(
       GetBase(base, "Articles", 100, [{ field: "Date", direction: "desc" }])
     ); */
-    getMembre();
-    getArticles();
+    //getMembre();
+    //getArticles();
 
     console.log("allArticles", allArticles);
     // eslint-disable-next-line
@@ -156,7 +156,7 @@ function Actualites({ base, json }) {
               </div>
             ))
           ) : (
-            <Loading />
+            <p>error</p>
           )}
         </div>
       </div>
