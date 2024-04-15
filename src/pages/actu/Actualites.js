@@ -123,6 +123,35 @@ function Actualites({ base, json }) {
     // eslint-disable-next-line
   }, [base]);
 
+  const ArticleOrLoading = () => {
+    if (allArticles && allArticles.length > 0) {
+      return allArticles.map((article, index) => (
+        <div
+          className="article"
+          data-aos="zoom-in"
+          key={index}
+          onClick={() => handleClick(article.get("Url"))}
+        >
+          <div
+            className="article_back"
+            style={{
+              backgroundImage: `url(${
+                article.get("Image") ? article.get("Image")[0].url : ""
+              })`,
+            }}
+          ></div>
+          <div className="article-ctn">
+            {/* eslint-disable-next-line  */}
+            <a className="a-tags">{article.get("Tags")}</a>
+            <p>{article.get("Titre")}</p>
+          </div>
+        </div>
+      ));
+    } else {
+      return <Loading />;
+    }
+  };
+
   return (
     <div className="Actualite">
       <div className="bg relative"></div>
@@ -131,33 +160,7 @@ function Actualites({ base, json }) {
         <br></br>
         <h1>{json.articles}</h1>
         <div className="div-info bg-white" id="articles">
-          {allArticles && allArticles.length > 0 ? (
-            allArticles.map((article, index) => (
-              <div
-                className="article"
-                data-aos="zoom-in"
-                key={index}
-                onClick={() => handleClick(article.get("Url"))}
-              >
-                <div
-                  className="article_back"
-                  style={{
-                    backgroundImage: `url(${
-                      article.get("Image") ? article.get("Image")[0].url : ""
-                    })`,
-                  }}
-                ></div>
-
-                <div className="article-ctn">
-                  {/* eslint-disable-next-line  */}
-                  <a className="a-tags">{article.get("Tags")}</a>
-                  <p>{article.get("Titre")}</p>
-                </div>
-              </div>
-            ))
-          ) : (
-            <Loading />
-          )}
+          {ArticleOrLoading()}
         </div>
       </div>
     </div>
