@@ -36,6 +36,15 @@
     aspect-ratio: 3/2;
     object-fit: contain;
 }
+.partenaire_profile_1 img {
+    height: 250px;
+}
+.partenaire_profile_3 img {
+    height: 150px;
+}
+.partenaire_profile_4 img {
+    height: 70px;
+}
 
 @media screen and (max-width: 1400px) {
     .partenaire_container {

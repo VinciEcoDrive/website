@@ -38,14 +38,64 @@ import TeamCards from "../../components/cards/TeamCards";
 function Partenaires({ base, json }) {
   document.title = json.titre_partenaires;
 
-  //Image: records[0].fields.Image[0].url,
-  const [partInfos, setPartInfos] = useState({
-    documents: [{ file: "" }],
-  });
   const [partenaires, setPartenaires] = useState([]);
+  const [allPartners, setAllPartners] = useState([]);
+
+  useEffect(() => {
+    base("Partenaires")
+      .select({
+        maxRecords: 80,
+        view: "Grid view",
+        sort: [
+          { field: "Level", direction: "asc" },
+          { field: "Name", direction: "asc" },
+        ],
+      })
+      .all()
+      .then((records) => {
+        setAllPartners(records);
+      });
+  }, [base]);
+
+  const PartnerElement = (record, level) => {
+    var level_str = level ? level.toString() : "0";
+    return (
+      <a href={record.fields.Site} target="_blank">
+        <div className={"partenaire_profile " + "partenaire_profile_" + level}>
+          <img alt={record.fields.Name} src={record.fields.Logo[0].url} />
+          {/* <div>
+            {record.fields.Name} - {record.fields.Level}
+          </div> */}
+        </div>
+      </a>
+    );
+  };
+  const PartnersOfficial = () => {
+    return allPartners.map((record) => {
+      {
+        console.log(record.fields);
+      }
+      if (record.fields.Level === "1_Official") {
+        return <>{PartnerElement(record, 1)}</>;
+      }
+    });
+  };
+  const PartnersPremium = () => {
+    return allPartners.map((record) => {
+      if (record.fields.Level === "3_Premium") {
+        return <>{PartnerElement(record, 3)}</>;
+      }
+    });
+  };
+  const PartnersClassique = () => {
+    return allPartners.map((record) => {
+      if (record.fields.Level === "4_Classic") {
+        return <>{PartnerElement(record, 4)}</>;
+      }
+    });
+  };
 
   var loaded = false;
-
   useEffect(() => {
     if (loaded === false) {
       loaded = true;
@@ -77,7 +127,6 @@ function Partenaires({ base, json }) {
           fetchNextPage();
         });
     }
-
     // base("Documents")
     //   .select({ maxRecords: 5, view: "Grid view" })
     //   .eachPage(function page(records, fetchNextPage) {
@@ -93,25 +142,23 @@ function Partenaires({ base, json }) {
       <div className="bg partenaires"></div>
       <div className="div-info">
         <span>{json.partenaires}</span>
-
         <br />
-
-        <h1>{json.nos_partenaires}</h1>
-
+        <h1>{json.partenaire_officiel}</h1>
         <br />
         <br />
-        <div className="partenaire_container">
-          {partenaires.map((partenaire) => (
-            <a href={partenaire.url} target="_blank">
-              <div className="partenaire_profile">
-                <img alt={partenaire.name} src={partenaire.logo} />
-                <div>{/* {partenaire.name} - {partenaire.level} */}</div>
-              </div>
-            </a>
-          ))}
-        </div>
+        <div className="partenaire_container">{PartnersOfficial()}</div>
+        <h1>{json.partenaire_premium}</h1>
+        <br />
+        <br />
+        <div className="partenaire_container">{PartnersPremium()}</div>
+        <h1>{json.partenaire_classique}</h1>
+        <br />
+        <br />
+        <div className="partenaire_container">{PartnersClassique()}</div>
+        <br />
       </div>
-      {/* 
+      <div>
+        {/* 
         <table>
           <tr>
             <th className="big-th">
@@ -246,6 +293,7 @@ function Partenaires({ base, json }) {
         </table>
       </div>
       */}
+      </div>
       <div className="div-info">
         <span>{json.dossier}</span>
         <br></br>
@@ -257,7 +305,7 @@ function Partenaires({ base, json }) {
               target="_blank"
               className="a_none"
             >
-              Dossier partenaires VED francais
+              Dossier partenaires VED français
             </a>
           </button>
           <br></br>
