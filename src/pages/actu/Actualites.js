@@ -117,7 +117,7 @@ function Actualites({ base, json }) {
       GetBase(base, "Articles", 100, [{ field: "Date", direction: "desc" }])
     ); */
     //getMembre();
-    //getArticles();
+    getArticles();
 
     console.log("allArticles", allArticles);
     // eslint-disable-next-line
