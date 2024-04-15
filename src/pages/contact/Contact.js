@@ -69,9 +69,7 @@ function Contact({ base, json }) {
               <br />
               <br />
               {json.ou_contactez_nous}
-              <a href={"mailto://" + json.email_contact}>
-                {json.email_contact}
-              </a>
+              <a href={"mailto:" + json.email_contact}>{json.email_contact}</a>
             </p>
             {/* 
             <div className="form">
