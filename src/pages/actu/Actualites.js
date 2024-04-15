@@ -156,7 +156,7 @@ function Actualites({ base, json }) {
               </div>
             ))
           ) : (
-            <p>error</p>
+            <Loading />
           )}
         </div>
       </div>
