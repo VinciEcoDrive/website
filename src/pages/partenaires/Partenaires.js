@@ -72,9 +72,6 @@ function Partenaires({ base, json }) {
   };
   const PartnersOfficial = () => {
     return allPartners.map((record) => {
-      {
-        console.log(record.fields);
-      }
       if (record.fields.Level === "1_Official") {
         return <>{PartnerElement(record, 1)}</>;
       }
