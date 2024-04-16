@@ -33,7 +33,7 @@ require('dotenv').config({ path: `.env.${process.env.NODE_ENV}` })
 page Projets
 page teams
 
-
+equipe texte _en non pris en compte
 partenaire vivatech
 
 pas de nos partenaire et changer texte 
