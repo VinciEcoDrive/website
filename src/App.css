@@ -119,7 +119,7 @@
 
     .ctn h1 {
         font-size: 2em;
-        word-break: break-all;
+        /* word-break: break-all; */
         white-space: break-spaces !important;
     }
 

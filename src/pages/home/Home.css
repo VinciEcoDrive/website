@@ -11,6 +11,11 @@
   background-color: rgb(0, 0, 0, .4);
   background-blend-mode: multiply;
 }
+@media all and (max-width: 600px) {
+  .bg {
+    background-position: -250px 50%;
+  }
+}
 
 .cards {
   display: flex;
