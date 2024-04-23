@@ -14,6 +14,7 @@ import stig from "../../images/membres/stig.png";
 import error_404 from "../../images/404.jpg";
 import Loading from "../../components/loading/Loading";
 import { useNavigate } from "react-router-dom";
+import { localStorageLanguageSuffix } from "../../components/api/BaseSelect";
 
 // select().all()
 /*
@@ -89,16 +90,18 @@ function Equipe({ base, json }) {
               denomination: record.get("denomination"),
               url: record.get("url"),
               image: record.get("image") ? record.get("image")[0].url : part,
-              contenu: record.get("contenu"),
-              presentation: record.get("presentation"),
-              objectifs: record.get("objectif"),
+              contenu: record.get("contenu" + localStorageLanguageSuffix()),
+              presentation: record.get(
+                "presentation" + localStorageLanguageSuffix()
+              ),
+              objectifs: record.get("objectif" + localStorageLanguageSuffix()),
               membres: [],
             });
           }
         });
       });
 
-    console.log(equipeInfos);
+    //console.log(equipeInfos);
 
     base("Membres_NE_PAS_MODIFIER")
       .select({
@@ -191,7 +194,7 @@ function Equipe({ base, json }) {
   }
   //console.log("allMembers");
   //console.log(allMembers);
-  console.log(all_members);
+  //console.log(equipeInfos);
 
   return (
     <div className="Equipes">

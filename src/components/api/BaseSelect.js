@@ -26,3 +26,14 @@ export default function BaseSelect() {
   console.log("default");
   return <div>BaseSelect</div>;
 }
+
+export function localStorageLanguageSuffix() {
+  let suite = "";
+  if (localStorage.getItem("ved-language") !== null) {
+    if (localStorage.getItem("ved-language") === "english") {
+      suite = "_en";
+    }
+  }
+  console.log("suite", suite, "|");
+  return suite;
+}

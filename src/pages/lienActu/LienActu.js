@@ -5,6 +5,7 @@ import { useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkRehype from "remark-rehype";
 import { Text } from "react";
+import { localStorageLanguageSuffix } from "../../components/api/BaseSelect";
 
 function LienActu({ base }) {
   window.scrollTo(0, 0);
@@ -24,15 +25,7 @@ function LienActu({ base }) {
   }, []);
 
   async function getArticle() {
-    var suite = "";
-
-    if (localStorage.getItem("ved-language") !== null) {
-      if (localStorage.getItem("ved-language") === "english") {
-        suite = "_en";
-      }
-    }
-
-    const records = await base("Articles" + suite)
+    const records = await base("Articles" + localStorageLanguageSuffix())
       .select({
         filterByFormula: `SEARCH("${link}",{Url} & "")`,
       })
