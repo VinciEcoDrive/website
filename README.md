@@ -35,7 +35,9 @@ require('dotenv').config({ path: `.env.${process.env.NODE_ENV}` })
 page Projets
 page teams
 
-equipe texte _en non pris en compte
+DONE equipe texte _en non pris en compte
+
+json langue trier avec objets
 
 partenaire vivatech
 
