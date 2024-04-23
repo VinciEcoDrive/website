@@ -8,7 +8,7 @@ Finished by [Nathan](https://github.com/ntacv)
 
 hosting on github VinciEcoDrive
 domain on Ionos vinciecodrive.fr
-database on Airtable SiteSunil google account contact
+backoffice & database on Airtable "SiteSunil", google account contact
 builds and deploys on cloudflare contact@vinciecodrive.fr
 and vercel vinciecodrive
 
@@ -31,6 +31,11 @@ todo create `.env.local`... files with:
 require('dotenv').config({ path: `.env.${process.env.NODE_ENV}` })
 
 ## TODO
+
+page Projets
+page teams
+
+equipe texte _en non pris en compte
 
 partenaire vivatech
 
