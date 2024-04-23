@@ -1,15 +1,16 @@
 # VED-Website
 VED Website 
 
-Made by Sunil
-Finished by Nathan
+Made by [Sunil](https://github.com/SnyDrive25)
+Finished by [Nathan](https://github.com/ntacv)
 
 ## Server setup
 
 hosting on github VinciEcoDrive
 domain on Ionos vinciecodrive.fr
+backoffice & database on Airtable "SiteSunil", google account contact
 builds and deploys on cloudflare contact@vinciecodrive.fr
-back office & database on Airtable "Site Sunil"
+and vercel vinciecodrive
 
 ## Dev run
 
@@ -35,29 +36,27 @@ page Projets
 page teams
 
 equipe texte _en non pris en compte
+
 partenaire vivatech
 
-pas de nos partenaire et changer texte 
-separe partenaire level
-photo equipe bureau
-mention margin
+DONE pas de nos partenaire et changer texte 
+DONE separe partenaire level
+DONE photo equipe bureau
+DONE mention margin
 
 
 article Dassalt
 Arcticle Refonte
 
 Check all phone 
-legal phone margin
 logo home link 
-
-equipe bureau 
 
 DONE 404 equipe to default route
 check 404 autre
 
 auto resize image smaller by http request
 
-url + contact_fullname
+membre page : url + contact_fullname
 
 navbar diseappear not on new link if not here
 
@@ -67,8 +66,14 @@ DONE equipe comm a la fin de fs et pe
 Verifier et traduire tous les textes
 (dans chaque equipe dans chaque article)
 
+## For later
 
-Use languages
+page Projets
+page teams
+
+page projet Nantes avec photos des membres
+
+## Use languages
 i18n
 en fr json files
 json.text
