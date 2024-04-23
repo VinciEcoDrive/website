@@ -14,10 +14,15 @@
 .partenaire_container {
     width: 70%;
     margin: auto;
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
+    display: flex;
+    flex-wrap: wrap;
+    /* grid-template-columns: 1fr 1fr 1fr; */
     column-gap: 70px;
     row-gap: 70px;
+    justify-content: center;
+}
+.partenaire_container>* {
+    flex: 0 0 26%;
 }
 
 .partenaire_profile {
@@ -35,6 +40,15 @@
     height: 120px;
     aspect-ratio: 3/2;
     object-fit: contain;
+}
+.partenaire_profile_1 img {
+    height: 250px;
+}
+.partenaire_profile_3 img {
+    height: 150px;
+}
+.partenaire_profile_4 img {
+    height: 70px;
 }
 
 @media screen and (max-width: 1400px) {
