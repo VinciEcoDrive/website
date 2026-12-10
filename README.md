@@ -29,7 +29,7 @@ The version is baked into the image through the `APP_VERSION` build argument: `X
 
 ## Delivery
 
-- Pull requests: lint, typecheck, tests, build, secret scan, Docker image + E2E.
+- Pull requests: PR title, lint, typecheck, tests, build (E2E tests are run on demand with `pnpm test:e2e`).
 - Push on `main`: image `ghcr.io/vinciecodrive/ved-site:main-<sha7>`, deployed to preprod.
 - Merging the release-please PR creates the tag `vX.Y.Z`, the signed image `X.Y.Z` and the production deployment.
 

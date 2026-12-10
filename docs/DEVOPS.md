@@ -5,7 +5,7 @@ How the VED site is built, released and handed over to the VPS.
 ## Flow
 
 ```
-PR            → ci.yml: PR title, Quality (lint/typecheck/test/build/audit), Secrets scan, Docker image + E2E
+PR            → ci.yml: PR title, Quality (lint/typecheck/test/build)
 push on main  → release.yml: release-please PR + image main-<sha7> → preprod
 merge release → tag vX.Y.Z → image X.Y.Z (signed) → production
 ```
