@@ -245,7 +245,7 @@ jobs:
       - name: Sign the image (cosign, keyless)
         # Signed by digest, never by tag (a tag moves). ved-deployer verifies it before `up`:
         #   cosign verify \
-        #     --certificate-identity-regexp '^https://github.com/VinciEcoDrive/VED-Website/\.github/workflows/release\.yml@refs/heads/main$' \
+        #     --certificate-identity-regexp '^https://github.com/VinciEcoDrive/website/\.github/workflows/release\.yml@refs/heads/main$' \
         #     --certificate-oidc-issuer https://token.actions.githubusercontent.com <image>@<digest>
         env:
           DIGEST: ${{ steps.manifest.outputs.digest }}

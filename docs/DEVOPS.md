@@ -34,7 +34,7 @@ Images are signed by digest with cosign (keyless). Verify with:
 ```bash
 cosign verify ghcr.io/vinciecodrive/ved-site@<digest> \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  --certificate-identity-regexp '^https://github.com/VinciEcoDrive/VED-Website/\.github/workflows/release\.yml@refs/heads/main$'
+  --certificate-identity-regexp '^https://github.com/VinciEcoDrive/website/\.github/workflows/release\.yml@refs/heads/main$'
 ```
 
 ### Deploy command

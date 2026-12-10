@@ -40,7 +40,7 @@ FROM ${NODE_IMAGE} AS runner
 WORKDIR /app
 
 ARG APP_VERSION=dev
-LABEL org.opencontainers.image.source="https://github.com/VinciEcoDrive/VED-Website" \
+LABEL org.opencontainers.image.source="https://github.com/VinciEcoDrive/website" \
       org.opencontainers.image.description="ved-site, public website of Vinci Eco Drive" \
       org.opencontainers.image.version="${APP_VERSION}"
 
