@@ -29,9 +29,9 @@ There is no `dev` branch. Pull requests are squash-merged with a Conventional Co
 
 ## Environments
 
-| Environment | URL                                | Access                                                              | Status                                    |
-| ----------- | ---------------------------------- | ------------------------------------------------------------------- | ----------------------------------------- |
-| preprod     | `https://preprod.vinciecodrive.fr` | oauth2-proxy + SSO (any active SSO account); `/api/health` exempted | Online on the VPS (ved-infra phase S2)    |
+| Environment | URL                                | Access                                                              | Status                                           |
+| ----------- | ---------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------ |
+| preprod     | `https://preprod.vinciecodrive.fr` | oauth2-proxy + SSO (any active SSO account); `/api/health` exempted | Online on the VPS (ved-infra phase S2)           |
 | production  | `https://vinciecodrive.fr`         | public                                                              | Waiting for ved-infra phase S3 (`ved_site` role) |
 
 The preprod public smoke test (`PUBLIC_URL_PREPROD`) works because `/api/health` is exempted from the SSO: it answers `200` with `{"status":"ok","version":"main-<sha7>"}`. Everything else on the preprod redirects to the SSO login.
