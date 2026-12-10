@@ -25,7 +25,18 @@ There is no `dev` branch. Pull requests are squash-merged with a Conventional Co
 | Filesystem     | works with a read-only root; `/tmp` and `/app/.next/cache` must be tmpfs writable by the runtime uid (e.g. `uid=<uid>,mode=1777`) |
 | Healthcheck    | built into the image (node fetch on `/api/health`)                                                                                |
 
-`/api/health` must be reachable without authentication from the proxy (oauth2-proxy must exempt it if the preprod public smoke test is enabled). The deployer must probe the exact version it deployed (`X.Y.Z` or `main-<sha7>`).
+`/api/health` must be reachable without authentication from the proxy. The deployer must probe the exact version it deployed (`X.Y.Z` or `main-<sha7>`).
+
+## Environments
+
+| Environment | URL                                | Access                                                              | Status                                    |
+| ----------- | ---------------------------------- | ------------------------------------------------------------------- | ----------------------------------------- |
+| preprod     | `https://preprod.vinciecodrive.fr` | oauth2-proxy + SSO (any active SSO account); `/api/health` exempted | Online on the VPS (ved-infra phase S2)    |
+| production  | `https://vinciecodrive.fr`         | public                                                              | Waiting for ved-infra phase S3 (`ved_site` role) |
+
+The preprod public smoke test (`PUBLIC_URL_PREPROD`) works because `/api/health` is exempted from the SSO: it answers `200` with `{"status":"ok","version":"main-<sha7>"}`. Everything else on the preprod redirects to the SSO login.
+
+Do not set `DEPLOIEMENT_VPS` nor the production secrets (`VPS_USER`, `VPS_SSH_KEY`) before S3, and do not merge the release-please PR before then: it would trigger a production deployment.
 
 ### Signature
 
@@ -63,6 +74,21 @@ Secrets:
 - `RELEASE_PLEASE_TOKEN` — optional PAT / GitHub App token so the release PR triggers CI (a PR opened with `GITHUB_TOKEN` does not)
 
 Settings: "Allow GitHub Actions to create and approve pull requests" (organization and repository), environments `preprod` and `production`.
+
+### Preprod setup
+
+Secret values are typed by a maintainer, never committed. `gh secret set NAME` without `--body` prompts for the value.
+
+```bash
+gh variable set DEPLOIEMENT_PREPROD --body actif
+gh variable set PUBLIC_URL_PREPROD --body https://preprod.vinciecodrive.fr
+gh api -X PUT repos/VinciEcoDrive/website/environments/preprod
+gh api -X PUT repos/VinciEcoDrive/website/environments/production
+gh secret set VPS_HOST
+gh secret set VPS_SSH_HOST_KEY < <(ssh-keyscan -t ed25519 <vps-host> 2>/dev/null)   # check the fingerprint out of band
+```
+
+Redeploying an existing preprod image without a new commit: `gh workflow run release.yml -f version=main-<sha7>`.
 
 ## Versioning and indexing
 
