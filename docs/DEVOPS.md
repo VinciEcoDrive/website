@@ -29,14 +29,23 @@ There is no `dev` branch. Pull requests are squash-merged with a Conventional Co
 
 ## Environments
 
-| Environment | URL                                | Access                                                              | Status                                           |
-| ----------- | ---------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------ |
-| preprod     | `https://preprod.vinciecodrive.fr` | oauth2-proxy + SSO (any active SSO account); `/api/health` exempted | Online on the VPS (ved-infra phase S2)           |
-| production  | `https://vinciecodrive.fr`         | public                                                              | Waiting for ved-infra phase S3 (`ved_site` role) |
+| Environment | URL                                | Access                                                              | Status                                     |
+| ----------- | ---------------------------------- | ------------------------------------------------------------------- | ------------------------------------------ |
+| preprod     | `https://preprod.vinciecodrive.fr` | oauth2-proxy + SSO (any active SSO account); `/api/health` exempted | Online on the VPS (ved-infra phase S2)     |
+| production  | `https://vinciecodrive.fr`         | public (`www` redirects 301 to the apex)                            | ved-infra S3 applied; first deploy pending |
 
 The preprod public smoke test (`PUBLIC_URL_PREPROD`) works because `/api/health` is exempted from the SSO: it answers `200` with `{"status":"ok","version":"main-<sha7>"}`. Everything else on the preprod redirects to the SSO login.
 
-Do not set `DEPLOIEMENT_VPS` nor the production secrets (`VPS_USER`, `VPS_SSH_KEY`) before S3, and do not merge the release-please PR before then: it would trigger a production deployment.
+### Production go-live order
+
+ved-infra phase S3 (`ved_site` role, account `ved-site`) is applied. Remaining order: S4 → S5 → S6.
+
+1. Set the production secrets `VPS_USER` (`ved-site`) and `VPS_SSH_KEY` (private key `~/.ssh/ved_site_deploy`, forced command `ved-deployer`). `VPS_HOST` and `VPS_SSH_HOST_KEY` are shared with the preprod.
+2. Only then set `DEPLOIEMENT_VPS=actif` and merge the release-please PR: the tag `vX.Y.Z` triggers the first production deployment.
+3. ved-infra has no initial version: this pipeline deploys the first release. The public site does not answer right after it; ved-infra then re-runs `--tags ved_site` to install the nginx site.
+4. At S6 the apex DNS moves from Vercel to the VPS (the certificate for apex + `www` is already issued via DNS-01); set `PUBLIC_URL=https://vinciecodrive.fr` at that point, not before. The ved-ops `site` probe stays off until S6.
+
+`ved-deployer` accepts `deploy vX.Y.Z` (`^v([0-9]+\.[0-9]+\.[0-9]+)$`; pre-releases such as `v1.0.0-rc1` are refused) and pulls `ghcr.io/vinciecodrive/ved-site:X.Y.Z`. It verifies the cosign signature, runs `up`, then probes `http://127.0.0.1:3007/api/health` and requires `"status":"ok"` and `"version":"X.Y.Z"`. It rolls back automatically on failure, which fails the deploy job.
 
 ### Signature
 
@@ -47,6 +56,12 @@ cosign verify ghcr.io/vinciecodrive/ved-site@<digest> \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   --certificate-identity-regexp '^https://github.com/VinciEcoDrive/website/\.github/workflows/release\.yml@refs/heads/main$'
 ```
+
+The expected identity is `release.yml` on `refs/heads/main`: an image built by a run on a tag ref (`refs/tags/...`) is refused. The release flow satisfies this (the push on `main` that merges the release PR builds and signs the image). For a manual redeploy, run `gh workflow run release.yml --ref main -f version=vX.Y.Z`, never with `--ref vX.Y.Z`.
+
+### Runtime configuration
+
+The container needs no runtime variable or secret: `APP_VERSION`, `PORT`, `HOSTNAME` and `NODE_ENV` are baked into the image. An empty `.env` on the VPS is correct.
 
 ### Deploy command
 
@@ -92,4 +107,4 @@ Redeploying an existing preprod image without a new commit: `gh workflow run rel
 
 ## Versioning and indexing
 
-`lib/release.ts` treats a build as a release only when `APP_VERSION` matches `X.Y.Z`. Anything else is `noindex` (page metadata, `X-Robots-Tag`, `robots.txt`).
+`lib/release.ts` treats a build as a release only when `APP_VERSION` matches `X.Y.Z`. Anything else is `noindex` (page metadata, `X-Robots-Tag`, `robots.txt`). A `X.Y.Z` build sets no `noindex` anywhere (checked with `APP_VERSION=1.0.0 pnpm build`: no `X-Robots-Tag`, `index, follow`, `Allow: /`).
