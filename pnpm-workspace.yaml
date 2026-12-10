@@ -1,0 +1,4 @@
+# pnpm only runs the install scripts listed here.
+allowBuilds:
+  # Prebuilt binaries ship in the @img/sharp-* packages (next/image): nothing to compile.
+  sharp: false
