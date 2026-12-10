@@ -1,0 +1,149 @@
+name: CI
+
+# Required checks of the `main` protection rule (job names are the check names):
+#   PR title, Quality, Secrets scan, Docker image and E2E.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# A PR pushed several times in a row only keeps its latest run.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  pr-title:
+    name: PR title
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      # Squash merges turn the PR title into the commit message, which
+      # release-please reads for the version bump and the changelog.
+      - name: Check the title (Conventional Commits)
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|perf|refactor|revert|docs|chore|test|ci|build|style)(\([a-z0-9._/-]+\))?!?: .+'
+          if [[ ! "$TITLE" =~ $pattern ]]; then
+            echo "::error::Title is not a Conventional Commit: \"$TITLE\" (expected e.g. \"feat: ...\", \"fix(home): ...\", \"docs: ...\")."
+            exit 1
+          fi
+          echo "OK: $TITLE"
+
+  quality:
+    name: Quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      # pnpm version comes from `packageManager` in package.json.
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          # Follows .nvmrc, the Node version of the image (Dockerfile).
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm lint
+
+      - run: pnpm typecheck
+
+      - run: pnpm test
+
+      - run: pnpm build
+
+      - name: Audit production dependencies
+        # Blocking above "high"; the rest is reviewed by hand.
+        run: pnpm audit --prod --audit-level high
+
+  secrets:
+    name: Secrets scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Accepted findings, if any, go in .gitleaksignore with a justification.
+      - name: gitleaks
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 \
+            git /repo --no-banner --redact
+
+  image:
+    name: Docker image and E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build the image (native architecture)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: ved-site:ci
+          build-args: APP_VERSION=main-0000000
+          cache-from: type=gha,scope=ci-image
+          cache-to: type=gha,scope=ci-image,mode=max
+
+      # Same constraints as production (ved-infra compose): non-root uid, read-only
+      # root filesystem, tmpfs for /tmp and the Next cache, no capabilities.
+      - name: Run the container like production
+        run: |
+          docker run -d --name ved-site --read-only \
+            --tmpfs /tmp:uid=1000,gid=1000,mode=1777 \
+            --tmpfs /app/.next/cache:uid=1000,gid=1000,mode=1777 \
+            --cap-drop ALL --security-opt no-new-privileges \
+            --user 1000:1000 -p 3000:3000 ved-site:ci
+          for _ in $(seq 1 30); do
+            if curl -fsS -m 3 http://127.0.0.1:3000/api/health >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          docker logs ved-site
+          echo "::error::The container did not become healthy."
+          exit 1
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm exec playwright install --with-deps chromium
+
+      - name: E2E against the container
+        env:
+          PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
+          E2E_EXPECT_VERSION: main-0000000
+        run: pnpm test:e2e
+
+      - name: Container logs on failure
+        if: failure()
+        run: docker logs ved-site || true
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7

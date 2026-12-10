@@ -1,0 +1,321 @@
+name: Release & Deploy
+
+# Flow (see docs/DEVOPS.md):
+#   push on main  -> signed multi-arch image `main-<sha7>`  -> preprod (automatic)
+#   merge of the release-please PR -> tag vX.Y.Z + GitHub Release
+#                 -> signed multi-arch image `X.Y.Z`        -> production
+# Deployments are done by ved-deployer on the VPS (ved-infra) through a forced SSH
+# command: `deploy <vX.Y.Z | main-<sha7>>`. Each deployment is skipped until the
+# repository variable is set to "actif":
+#   DEPLOIEMENT_PREPROD -> preprod,   DEPLOIEMENT_VPS -> production.
+# An image is never rebuilt: redeploying a tag reuses the one already on GHCR.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to (re)deploy: vX.Y.Z (production) or main-<sha7> (preprod). The image must exist, or be buildable from the tag."
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/vinciecodrive/ved-site
+
+jobs:
+  release-please:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      released: ${{ steps.release.outputs.release_created }}
+      tag: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - uses: googleapis/release-please-action@v5
+        id: release
+        with:
+          # A PR opened with GITHUB_TOKEN does not trigger CI (GitHub rule): the
+          # required checks would never run on the release PR. Set the secret
+          # RELEASE_PLEASE_TOKEN (fine-grained PAT or GitHub App token with
+          # contents + pull-requests write) to make them run.
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  plan:
+    needs: [release-please]
+    # `always()`: release-please is skipped on a manual dispatch.
+    if: always() && (needs.release-please.result == 'success' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      packages: read
+    outputs:
+      target: ${{ steps.plan.outputs.target }}
+      ref: ${{ steps.plan.outputs.ref }}
+      version: ${{ steps.plan.outputs.version }}
+      deploy_arg: ${{ steps.plan.outputs.deploy_arg }}
+      exists: ${{ steps.exists.outputs.yes }}
+    steps:
+      - name: Target, version and image tag
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          RELEASED: ${{ needs.release-please.outputs.released }}
+          RELEASE_TAG: ${{ needs.release-please.outputs.tag }}
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+          SHA: ${{ github.sha }}
+        run: |
+          if [[ "$EVENT" == "workflow_dispatch" ]]; then
+            requested="$INPUT_VERSION"
+          elif [[ "$RELEASED" == "true" ]]; then
+            requested="$RELEASE_TAG"
+          else
+            requested="main-${SHA::7}"
+          fi
+
+          if [[ "$requested" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            target=production; ref="$requested"; version="${requested#v}"; deploy_arg="$requested"
+          elif [[ "$requested" =~ ^main-[0-9a-f]{7}$ ]]; then
+            target=preprod; ref="$SHA"; version="$requested"; deploy_arg="$requested"
+          else
+            echo "::error::Invalid version \"$requested\" (expected vX.Y.Z or main-<sha7>)."
+            exit 1
+          fi
+          {
+            echo "target=$target"
+            echo "ref=$ref"
+            echo "version=$version"
+            echo "deploy_arg=$deploy_arg"
+          } >> "$GITHUB_OUTPUT"
+          echo "Target: $target, image tag: $version"
+
+      - uses: actions/checkout@v7
+        if: steps.plan.outputs.target == 'production'
+        with:
+          ref: ${{ steps.plan.outputs.ref }}
+
+      - name: The tag matches package.json
+        # /api/health reports APP_VERSION (= the tag); ved-deployer requires it. release-please
+        # guarantees the match; this catches a tag created by hand.
+        if: steps.plan.outputs.target == 'production'
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          pkg="$(node -p "require('./package.json').version")"
+          [[ "$pkg" == "$VERSION" ]] || { echo "::error::package.json is $pkg, the tag is $VERSION."; exit 1; }
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image already published?
+        id: exists
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          if docker buildx imagetools inspect "$IMAGE:$VERSION" >/dev/null 2>&1; then
+            echo "yes=true" >> "$GITHUB_OUTPUT"
+            echo "$IMAGE:$VERSION already exists."
+          fi
+
+      - name: A preprod redeploy needs an existing image
+        # The checkout ref of a preprod build is the commit of the push; a manual dispatch
+        # has no way to rebuild an arbitrary main-<sha7>.
+        if: github.event_name == 'workflow_dispatch' && steps.plan.outputs.target == 'preprod' && steps.exists.outputs.yes != 'true'
+        run: |
+          echo "::error::No image for this version: only a push on main builds a preprod image."
+          exit 1
+
+  image:
+    # One build per architecture, each on a native runner: arm64 for the ved-infra
+    # rehearsal VM (Multipass on a Mac), amd64 for the VPS. Each image is pushed by
+    # digest only; `manifest` merges and signs them.
+    needs: [plan]
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.exists != 'true'
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.plan.outputs.ref }}
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build and push to GHCR (by digest)
+        id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/${{ matrix.arch }}
+          tags: ${{ env.IMAGE }}
+          outputs: type=image,push-by-digest=true,name-canonical=true,push=true
+          provenance: mode=max
+          sbom: true
+          # One cache per architecture, otherwise each would overwrite the other.
+          cache-from: type=gha,scope=image-${{ matrix.arch }}
+          cache-to: type=gha,scope=image-${{ matrix.arch }},mode=max
+          build-args: |
+            APP_VERSION=${{ needs.plan.outputs.version }}
+
+      - name: Record the digest
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/digests"
+          touch "$RUNNER_TEMP/digests/${DIGEST#sha256:}"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: digest-${{ matrix.arch }}
+          path: ${{ runner.temp }}/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  manifest:
+    needs: [plan, image]
+    if: always() && needs.image.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      packages: write
+      # Keyless signing: cosign gets a short-lived Sigstore certificate with this
+      # workflow's OIDC token.
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: ${{ runner.temp }}/digests
+          pattern: digest-*
+          merge-multiple: true
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Multi-arch tag
+        id: manifest
+        working-directory: ${{ runner.temp }}/digests
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          refs=()
+          for digest in *; do refs+=("$IMAGE@sha256:$digest"); done
+          docker buildx imagetools create -t "$IMAGE:$VERSION" "${refs[@]}"
+          platforms="$(docker buildx imagetools inspect "$IMAGE:$VERSION")"
+          echo "$platforms"
+          for arch in amd64 arm64; do
+            grep -q "linux/$arch" <<<"$platforms" \
+              || { echo "::error::$IMAGE:$VERSION has no linux/$arch image."; exit 1; }
+          done
+          echo "digest=$(docker buildx imagetools inspect "$IMAGE:$VERSION" --format '{{json .Manifest}}' | jq -r .digest)" >> "$GITHUB_OUTPUT"
+
+      - uses: sigstore/cosign-installer@v3
+
+      - name: Sign the image (cosign, keyless)
+        # Signed by digest, never by tag (a tag moves). ved-deployer verifies it before `up`:
+        #   cosign verify \
+        #     --certificate-identity-regexp '^https://github.com/VinciEcoDrive/VED-Website/\.github/workflows/release\.yml@refs/heads/main$' \
+        #     --certificate-oidc-issuer https://token.actions.githubusercontent.com <image>@<digest>
+        env:
+          DIGEST: ${{ steps.manifest.outputs.digest }}
+        run: |
+          [[ "$DIGEST" == sha256:* ]] || { echo "::error::Unreadable manifest digest: \"$DIGEST\"."; exit 1; }
+          cosign sign --yes "$IMAGE@$DIGEST"
+
+  deploy:
+    needs: [plan, manifest]
+    # `manifest` is skipped when the image already existed (redeploy).
+    if: |
+      always() && needs.plan.result == 'success' &&
+      (needs.manifest.result == 'success' || needs.plan.outputs.exists == 'true') &&
+      (
+        (needs.plan.outputs.target == 'preprod' && vars.DEPLOIEMENT_PREPROD == 'actif') ||
+        (needs.plan.outputs.target == 'production' && vars.DEPLOIEMENT_VPS == 'actif')
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Never two deployments of the same target at once; a newer preprod push replaces a pending one.
+    concurrency:
+      group: deploy-${{ needs.plan.outputs.target }}
+      cancel-in-progress: false
+    environment:
+      name: ${{ needs.plan.outputs.target }}
+      url: ${{ needs.plan.outputs.target == 'preprod' && vars.PUBLIC_URL_PREPROD || vars.PUBLIC_URL }}
+    env:
+      TARGET: ${{ needs.plan.outputs.target }}
+      VERSION: ${{ needs.plan.outputs.version }}
+      DEPLOY_ARG: ${{ needs.plan.outputs.deploy_arg }}
+      # The public smoke test only runs when the URL variable is set: the preprod sits behind
+      # oauth2-proxy (needs /api/health to be exempted) and the apex DNS only moves at launch.
+      PUBLIC_URL: ${{ needs.plan.outputs.target == 'preprod' && vars.PUBLIC_URL_PREPROD || vars.PUBLIC_URL }}
+    steps:
+      - name: Deploy on the VPS
+        env:
+          # Preprod and production use DISTINCT keys and users, each locked server-side
+          # to ved-deployer (forced command, managed by ved-infra) for its own target.
+          VPS_SSH_KEY: ${{ needs.plan.outputs.target == 'preprod' && secrets.VPS_SSH_KEY_PREPROD || secrets.VPS_SSH_KEY }}
+          VPS_USER: ${{ needs.plan.outputs.target == 'preprod' && secrets.VPS_USER_PREPROD || secrets.VPS_USER }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_SSH_HOST_KEY: ${{ secrets.VPS_SSH_HOST_KEY }}
+        # ved-deployer validates the request, then pulls, verifies the signature, runs `up`,
+        # probes /api/health for the expected version and rolls back on failure.
+        run: |
+          set -euo pipefail
+          for name in VPS_SSH_KEY VPS_USER VPS_HOST VPS_SSH_HOST_KEY; do
+            # No trust-on-first-use: without a pinned host key the runner could be
+            # redirected to another server.
+            [[ -n "${!name:-}" ]] || { echo "::error::Missing secret for target $TARGET: $name."; exit 1; }
+          done
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$VPS_SSH_HOST_KEY" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy_key ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key \
+              -o StrictHostKeyChecking=yes -o BatchMode=yes \
+              "$VPS_USER@$VPS_HOST" "deploy $DEPLOY_ARG"
+
+      - name: Public smoke test
+        if: env.PUBLIC_URL != ''
+        run: |
+          for attempt in $(seq 1 10); do
+            body="$(curl -fsS -m 10 "$PUBLIC_URL/api/health" || true)"
+            if grep -q '"status":"ok"' <<<"$body" && grep -q "\"version\":\"${VERSION}\"" <<<"$body"; then
+              echo "OK: $DEPLOY_ARG answers publicly: $body"
+              exit 0
+            fi
+            echo "Attempt ${attempt}: $body"
+            sleep 6
+          done
+          echo "::error::${PUBLIC_URL} does not answer with version ${VERSION}."
+          exit 1
