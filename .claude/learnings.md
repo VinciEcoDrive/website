@@ -11,3 +11,4 @@
 - Scan history with gitleaks (`gitleaks git --log-opts=--all`); a hand-written regex missed a legacy API key.
 - `biome format` also rewrites Markdown and breaks YAML frontmatter: keep rules and issue templates out of `files.includes` (`biome.jsonc`).
 - `PUT orgs/<org>/teams/<team>/memberships/<user>` without `role=maintainer` sets `member`: on a team you just created, this removes your own right to manage it.
+- GitHub reads CODEOWNERS from the base branch: the PR that adds or changes it is judged by the old file, so test the review gate on a later PR.
