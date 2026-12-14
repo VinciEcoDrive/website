@@ -1,0 +1,34 @@
+version: 2
+
+# Monthly and grouped to keep the number of PRs low. Security updates are not bound by
+# this schedule. The Node image is not covered: Dependabot ignores `FROM ${ARG}`, so
+# bump Dockerfile and .nvmrc together by hand.
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    commit-message:
+      # "fix" for runtime dependencies so release-please ships them.
+      prefix: fix
+      prefix-development: build
+      include: scope
+    groups:
+      production:
+        dependency-type: production
+        update-types: [minor, patch]
+      development:
+        dependency-type: development
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      actions:
+        patterns: ["*"]
