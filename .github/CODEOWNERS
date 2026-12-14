@@ -9,6 +9,8 @@
 /Dockerfile                     @VinciEcoDrive/web-maintainers
 /.dockerignore                  @VinciEcoDrive/web-maintainers
 /pnpm-workspace.yaml            @VinciEcoDrive/web-maintainers
+/package.json                   @VinciEcoDrive/web-maintainers
+/pnpm-lock.yaml                 @VinciEcoDrive/web-maintainers
 
 # Releases
 /release-please-config.json     @VinciEcoDrive/web-maintainers
