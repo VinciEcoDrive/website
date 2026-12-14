@@ -15,6 +15,15 @@ pnpm test:e2e     # Playwright against the standalone build (or PLAYWRIGHT_BASE_
 
 Node 24 (`.nvmrc`), pnpm via corepack (`packageManager`).
 
+## Workflow
+
+Full flow in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+- Start from the issue (`gh issue view <n>`): its "Done when" list is the spec. Plan before anything bigger than a small fix.
+- Branch from `origin/main` (`feat/`, `fix/`, `docs/`, `chore/`, `ci/`), never commit on `main`.
+- Before a PR: `pnpm lint && pnpm typecheck && pnpm test` (plus `pnpm build && pnpm test:e2e` for pages or routing), then `/code-review`.
+- Push, PR and merge only when asked. Paths in [.github/CODEOWNERS](.github/CODEOWNERS) need a maintainer's approval: never bypass it.
+
 ## Rules
 
 - Everything in the repo is in English (code, comments, docs, commits, UI copy unless stated otherwise).

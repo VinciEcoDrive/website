@@ -10,7 +10,17 @@ push on main  → release.yml: release-please PR + image main-<sha7> → preprod
 merge release → tag vX.Y.Z → image X.Y.Z (signed) → production
 ```
 
-There is no `dev` branch. Pull requests are squash-merged with a Conventional Commits title.
+There is no `dev` branch. Pull requests are squash-merged with a Conventional Commits title. The contributor flow is in [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+A push that only touches docs, tests or repository metadata builds and deploys nothing (`scripts/changed-scope.sh`), so preprod can report an older `main-<sha7>` than the head of `main`. If the previous run failed, re-run that run: a later docs-only push does not retry it.
+
+## Governance
+
+- `main`: pull request required, `PR title` and `Quality` green, linear history, squash only. Paths in [CODEOWNERS](../.github/CODEOWNERS) need a `web-maintainers` approval. Repository admins can bypass.
+- `production` environment: a `web-maintainers` member approves each deployment, from `main` only.
+- Security: Dependabot (monthly, grouped), secret scanning with push protection, CodeQL.
+- Actions: standard runners are free on this public repository and do not use the account's included minutes. That changes if it becomes private.
+- Release PR: opened with `GITHUB_TOKEN`, its checks do not run, so an admin merges it with the bypass. Setting `RELEASE_PLEASE_TOKEN` removes that need.
 
 ## Image contract (for ved-infra)
 
@@ -29,16 +39,16 @@ There is no `dev` branch. Pull requests are squash-merged with a Conventional Co
 
 ## Environments
 
-| Environment | URL                                | Access                                                              | Status                                     |
-| ----------- | ---------------------------------- | ------------------------------------------------------------------- | ------------------------------------------ |
-| preprod     | `https://preprod.vinciecodrive.fr` | oauth2-proxy + SSO (any active SSO account); `/api/health` exempted | Online on the VPS (ved-infra phase S2)     |
-| production  | `https://vinciecodrive.fr`         | public (`www` redirects 301 to the apex)                            | ved-infra S3 applied; first deploy pending |
+| Environment | URL                                | Access                                                              | Status                                      |
+| ----------- | ---------------------------------- | ------------------------------------------------------------------- | ------------------------------------------- |
+| preprod     | `https://preprod.vinciecodrive.fr` | oauth2-proxy + SSO (any active SSO account); `/api/health` exempted | Online on the VPS (ved-infra phase S2)      |
+| production  | `https://vinciecodrive.fr`         | public (`www` redirects 301 to the apex)                            | `v1.0.0` on the VPS; apex DNS not moved yet |
 
 The preprod public smoke test (`PUBLIC_URL_PREPROD`) works because `/api/health` is exempted from the SSO: it answers `200` with `{"status":"ok","version":"main-<sha7>"}`. Everything else on the preprod redirects to the SSO login.
 
 ### Production go-live order
 
-ved-infra phase S3 (`ved_site` role, account `ved-site`) is applied. Remaining order: S4 → S5 → S6.
+ved-infra phase S3 (`ved_site` role, account `ved-site`) is applied. Steps 1 and 2 are done: `v1.0.0` was deployed on 2026-12-10. The public domain still serves the previous site until S6.
 
 1. Set the production secrets `VPS_USER` (`ved-site`) and `VPS_SSH_KEY` (private key `~/.ssh/ved_site_deploy`, forced command `ved-deployer`). `VPS_HOST` and `VPS_SSH_HOST_KEY` are shared with the preprod.
 2. Only then set `DEPLOIEMENT_VPS=actif` and merge the release-please PR: the tag `vX.Y.Z` triggers the first production deployment.
