@@ -18,6 +18,8 @@ A push that only touches docs, tests or repository metadata builds and deploys n
 
 - `main`: pull request required, `PR title` and `Quality` green, linear history, squash only. Paths in [CODEOWNERS](../.github/CODEOWNERS) need a `web-maintainers` approval. Repository admins can bypass.
 - `production` environment: a `web-maintainers` member approves each deployment, from `main` only.
+- `preprod` environment: deploys from `main` only.
+- Deploy credentials are environment secrets: a workflow on another branch cannot read them.
 - Security: Dependabot (monthly, grouped), secret scanning with push protection, CodeQL.
 - Actions: standard runners are free on this public repository and do not use the account's included minutes. That changes if it becomes private.
 - Release PR: opened with `GITHUB_TOKEN`, its checks do not run, so an admin merges it with the bypass. Setting `RELEASE_PLEASE_TOKEN` removes that need.
@@ -93,9 +95,9 @@ Variables (deploy jobs are skipped until set to `actif`):
 
 Secrets:
 
-- `VPS_HOST`, `VPS_SSH_HOST_KEY` — shared
-- `VPS_USER`, `VPS_SSH_KEY` — production
-- `VPS_USER_PREPROD`, `VPS_SSH_KEY_PREPROD` — preprod
+- `VPS_HOST`, `VPS_SSH_HOST_KEY` — repository secrets, shared
+- `VPS_USER`, `VPS_SSH_KEY` — environment `production` only
+- `VPS_USER_PREPROD`, `VPS_SSH_KEY_PREPROD` — environment `preprod` only
 - `RELEASE_PLEASE_TOKEN` — optional PAT / GitHub App token so the release PR triggers CI (a PR opened with `GITHUB_TOKEN` does not)
 
 Settings: "Allow GitHub Actions to create and approve pull requests" (organization and repository), environments `preprod` and `production`.
@@ -111,7 +113,13 @@ gh api -X PUT repos/VinciEcoDrive/website/environments/preprod
 gh api -X PUT repos/VinciEcoDrive/website/environments/production
 gh secret set VPS_HOST
 gh secret set VPS_SSH_HOST_KEY < <(ssh-keyscan -t ed25519 <vps-host> 2>/dev/null)   # check the fingerprint out of band
+gh secret set VPS_USER_PREPROD --env preprod --body ved-site-preprod
+gh secret set VPS_SSH_KEY_PREPROD --env preprod < ~/.ssh/ved_site_preprod_deploy
+gh secret set VPS_USER --env production --body ved-site
+gh secret set VPS_SSH_KEY --env production < ~/.ssh/ved_site_deploy
 ```
+
+The environments also need their protection rules (see Governance): both restricted to `main`, `production` with required reviewers.
 
 Redeploying an existing preprod image without a new commit: `gh workflow run release.yml -f version=main-<sha7>`.
 
