@@ -63,7 +63,6 @@ jobs:
       version: ${{ steps.plan.outputs.version }}
       deploy_arg: ${{ steps.plan.outputs.deploy_arg }}
       exists: ${{ steps.exists.outputs.yes }}
-      skip: ${{ steps.changes.outputs.skip }}
     steps:
       - name: Target, version and image tag
         id: plan
@@ -99,28 +98,9 @@ jobs:
           echo "Target: $target, image tag: $version"
 
       - uses: actions/checkout@v7
-        if: steps.plan.outputs.target == 'production' || github.event_name == 'push'
+        if: steps.plan.outputs.target == 'production'
         with:
           ref: ${{ steps.plan.outputs.ref }}
-
-      - name: Does this push change the image?
-        # A push that only touches docs, tests or repository metadata builds and deploys
-        # nothing: preprod keeps the previous image. Releases are never skipped, and an
-        # unreadable or truncated (300 files) diff builds.
-        id: changes
-        if: github.event_name == 'push' && steps.plan.outputs.target == 'preprod'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          BEFORE: ${{ github.event.before }}
-          SHA: ${{ github.sha }}
-        run: |
-          files="$(gh api "repos/$REPO/compare/$BEFORE...$SHA" \
-            --jq 'if (.files | length) >= 300 then empty else .files[] | .filename, .previous_filename // empty end')" || files=""
-          if [[ "$(bash scripts/changed-scope.sh image <<<"$files")" == "skip" ]]; then
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "::notice::Nothing in this push changes the image: no build, no preprod deploy."
-          fi
 
       - name: The tag matches package.json
         # /api/health reports APP_VERSION (= the tag); ved-deployer requires it. release-please
@@ -156,12 +136,44 @@ jobs:
           echo "::error::No image for this version: only a push on main builds a preprod image."
           exit 1
 
+  # Separate from `plan`, which checks out a ref that a manual dispatch chooses: this job
+  # runs a repository script, so it only ever sees the pushed commit.
+  scope:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      skip: ${{ steps.changes.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Does this push change the image?
+        # A push that only touches docs, tests or repository metadata builds and deploys
+        # nothing: preprod keeps the previous image. Releases are never skipped, and an
+        # unreadable or truncated (300 files) diff builds.
+        id: changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+        run: |
+          files="$(gh api "repos/$REPO/compare/$BEFORE...$SHA" \
+            --jq 'if (.files | length) >= 300 then empty else .files[] | .filename, .previous_filename // empty end')" || files=""
+          if [[ "$(bash scripts/changed-scope.sh image <<<"$files")" == "skip" ]]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Nothing in this push changes the image: no build, no preprod deploy."
+          fi
+
   image:
     # One build per architecture, each on a native runner: arm64 for the ved-infra
     # rehearsal VM (Multipass on a Mac), amd64 for the VPS. Each image is pushed by
     # digest only; `manifest` merges and signs them.
-    needs: [plan]
-    if: always() && needs.plan.result == 'success' && needs.plan.outputs.exists != 'true' && needs.plan.outputs.skip != 'true'
+    needs: [plan, scope]
+    # A release is always built, whatever `scope` says. `scope` is skipped on a dispatch.
+    if: |
+      always() && needs.plan.result == 'success' && needs.plan.outputs.exists != 'true' &&
+      (needs.plan.outputs.target == 'production' || needs.scope.outputs.skip != 'true')
     strategy:
       matrix:
         include:
