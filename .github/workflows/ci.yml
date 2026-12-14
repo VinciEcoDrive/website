@@ -7,6 +7,9 @@ on:
     branches: [main]
   push:
     branches: [main]
+    # Safe on push only: a workflow filtered out of a PR would leave its required
+    # checks pending forever.
+    paths-ignore: ["docs/**", ".claude/**", "*.md", "LICENSE"]
 
 # A PR pushed several times in a row only keeps its latest run.
 concurrency:
@@ -43,8 +46,26 @@ jobs:
     name: Quality
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v7
+
+      # A docs-only PR keeps lint (Biome also formats Markdown) and skips the rest.
+      # The job itself always runs: it is a required check.
+      - name: What changed?
+        id: changes
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          files="$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, .previous_filename // empty')" || files=""
+          scope="$(bash scripts/changed-scope.sh checks <<<"$files")"
+          echo "scope=$scope" >> "$GITHUB_OUTPUT"
+          echo "Typecheck, tests and build: $scope"
 
       # pnpm version comes from `packageManager` in package.json.
       - uses: pnpm/action-setup@v6
@@ -60,7 +81,10 @@ jobs:
       - run: pnpm lint
 
       - run: pnpm typecheck
+        if: steps.changes.outputs.scope != 'skip'
 
       - run: pnpm test
+        if: steps.changes.outputs.scope != 'skip'
 
       - run: pnpm build
+        if: steps.changes.outputs.scope != 'skip'

@@ -9,9 +9,13 @@ Next.js (App Router) · TypeScript (strict) · Tailwind CSS 4 · shadcn/ui · pn
 Requirements: Node 24 (see `.nvmrc`) and corepack (`corepack enable`).
 
 ```bash
+git clone https://github.com/VinciEcoDrive/website.git
+cd website
 pnpm install
 pnpm dev            # http://localhost:3000
 ```
+
+No environment variable or secret is needed. Before your first change, read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 | Command          | What it does                                        |
 | ---------------- | --------------------------------------------------- |

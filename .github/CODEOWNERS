@@ -1,0 +1,26 @@
+# A change to one of these paths needs the approval of a code owner (branch protection
+# of `main`). Everything else merges on green checks. The last matching line wins.
+
+# CI, deployment and repository governance (includes this file)
+/.github/                       @VinciEcoDrive/web-maintainers
+/scripts/                       @VinciEcoDrive/web-maintainers
+
+# Image and supply chain
+/Dockerfile                     @VinciEcoDrive/web-maintainers
+/.dockerignore                  @VinciEcoDrive/web-maintainers
+/pnpm-workspace.yaml            @VinciEcoDrive/web-maintainers
+/package.json                   @VinciEcoDrive/web-maintainers
+/pnpm-lock.yaml                 @VinciEcoDrive/web-maintainers
+
+# Releases
+/release-please-config.json     @VinciEcoDrive/web-maintainers
+/.release-please-manifest.json  @VinciEcoDrive/web-maintainers
+
+# Contract with the VPS, and production indexing
+/app/api/health/                @VinciEcoDrive/web-maintainers
+/lib/release.ts                 @VinciEcoDrive/web-maintainers
+/docs/DEVOPS.md                 @VinciEcoDrive/web-maintainers
+
+# What Claude Code is allowed to do and told to do
+/.claude/                       @VinciEcoDrive/web-maintainers
+/CLAUDE.md                      @VinciEcoDrive/web-maintainers

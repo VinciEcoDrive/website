@@ -9,3 +9,5 @@
 - `git filter-repo` removes the `origin` remote (re-add it before pushing). A force-push does not purge `refs/pull/*` on GitHub: if secrets were in old PRs, recreate the repo.
 - The legacy Vercel project belongs to a former contributor's personal account; `vercel.json` disables Git deployments, we cannot manage that project.
 - Scan history with gitleaks (`gitleaks git --log-opts=--all`); a hand-written regex missed a legacy API key.
+- `biome format` also rewrites Markdown and breaks YAML frontmatter: keep rules and issue templates out of `files.includes` (`biome.jsonc`).
+- `PUT orgs/<org>/teams/<team>/memberships/<user>` without `role=maintainer` sets `member`: on a team you just created, this removes your own right to manage it.
